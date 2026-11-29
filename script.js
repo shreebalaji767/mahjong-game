@@ -159,9 +159,18 @@
     // The board uses 24 pairs across six rows and eight columns. Tile thickness and
     // perspective create the 3D presentation; keeping one logical layer preserves fair rules.
     // Guarantee a playable opening by arranging a matching pair at opposite edges.
-    const left = tiles.find(t => t.layer === 0 && t.col === 0);
+    const left = tiles.find(t => t.layer === 0 && t.col === 0 && t.row === 0);
     const right = tiles.find(t => t.layer === 0 && t.col === 7 && t.row === 0);
-    if (left && right) right.face = left.face;
+    const matchingPair = tiles.filter(t => t !== left && t !== right).reduce((found, tile, _, all) => {
+      if (found) return found;
+      const mate = all.find(other => other !== tile && other.face === tile.face);
+      return mate ? [tile, mate] : null;
+    }, null);
+    if (left && right && matchingPair) {
+      const oldLeft = left.face, oldRight = right.face, pairFace = matchingPair[0].face;
+      left.face = pairFace; right.face = pairFace;
+      matchingPair[0].face = oldLeft; matchingPair[1].face = oldRight;
+    }
     render();
     setMessage("Choose two identical free tiles to make a match.");
     modal.classList.add("hidden");
