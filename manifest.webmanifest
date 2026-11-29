@@ -1,7 +1,7 @@
 {
-  "name": "Jade Dynasty — Mahjong Legends",
-  "short_name": "Mahjong Legends",
-  "description": "A premium Mahjong Solitaire puzzle with a 200-level campaign, quests and offline play.",
+  "name": "Jade Dynasty — Mahjong Empire",
+  "short_name": "Mahjong Empire",
+  "description": "A premium Mahjong Solitaire puzzle with a 500-level campaign across 15 realms, quests and offline play.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
