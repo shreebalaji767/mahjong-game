@@ -1,4 +1,4 @@
-# Jade Dynasty — Mahjong Solitaire
+# Jade Dynasty — Mahjong Empire
 
 A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. V4 Mahjong Legends adds a 500-level world campaign, daily and weekly quests, rewards, endless and survival modes, local two-player duels, a personal hall of fame, twenty tile finishes, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
 
@@ -65,3 +65,13 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - `index.html` — accessible game structure and dialogs
 - `style.css` — luxury themes, dimensional tiles, animations and responsive layout
 - `script.js` — solvable board generation, game rules, scoring, daily seed, save/resume and progress
+
+
+## V6 polish and reliability
+- Minimal landing page with a single global Install app control in the header. There are no duplicate install buttons on the landing page or game screen.
+- Resume appears only when a saved board exists, with a last-played summary.
+- First-run tutorial is shown only to new players on the landing screen; it can also be opened from Explore modes.
+- Achievement unlocks and returning to the menu use accessible, temporary save/achievement notifications.
+- Tile size preference is applied on startup and can be changed in settings; high contrast, pattern-assisted tiles, reduced motion and optional haptics remain available.
+- Login calendar and backup preview/confirmation are available from Explore modes. Backup export uses version 7; restore accepts supported version 5, 6 and 7 backups and validates data before applying it.
+- Mobile controls reflow into a compact touch-friendly grid. The PWA cache version is refreshed for the new release.
