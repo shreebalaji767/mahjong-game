@@ -129,8 +129,6 @@
   const v3Hint=hint;
   hint=function(){if(gameMode==="survival"&&((profile.survivalHints||0)>=2)){setMessage("Survival mode allows only two hints.");return}if(gameMode==="survival")profile.survivalHints=(profile.survivalHints||0)+1;v3Hint();updateQuest("hints",Math.min(2,(questState().progress.hints||0)+1))};
   modalAction.addEventListener("click",()=>{const title=modalTitle.textContent;if(title==="Harmony restored"){if(gameMode==="campaign"){closeModal();startV4Campaign()}else if(gameMode==="endless"){closeModal();startV4Mode("endless",true)}else if(gameMode==="survival"){closeModal();startV4Mode("survival")}else if(gameMode==="timed"){closeModal();startV4Mode("timed")}else{closeModal();makeGame({layout:currentLayout})}}else if(title==="The ten realms"){closeModal();startV4Campaign()}else if(title==="Time has run out"){closeModal();startV4Mode("timed")}});
-  const oldAction=modalAction.onclick;
-  modalAction.addEventListener("click",()=>{if(modalTitle.textContent==="Harmony restored"&&gameMode==="endless"){closeModal();startV4Mode("endless")}else if(modalTitle.textContent==="Harmony restored"&&gameMode==="campaign"){closeModal();startV4Campaign()}});
   $("campaignButton").removeEventListener("click",showCampaign);$("campaignButton").addEventListener("click",showWorld);
   $("worldButton").addEventListener("click",showWorld);$("questsButton").addEventListener("click",showQuests);$("endlessButton").addEventListener("click",()=>startV4Mode("endless"));$("survivalButton").addEventListener("click",()=>startV4Mode("survival"));$("leaderboardButton").addEventListener("click",showLeaderboard);$("rewardsButton").addEventListener("click",showRewards);
   const baseProfile=showProfile;
@@ -144,5 +142,6 @@
   refreshV4();
 
   updateProgress();if(!loadResume())makeGame();
+  if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
   window.addEventListener("beforeunload",saveResume);
 })();
