@@ -10,7 +10,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2210%22 fill=%22%23092b25%22/%3E%3Ctext x=%2232%22 y=%2246%22 text-anchor=%22middle%22 font-size=%2244%22 fill=%22%23f0d99e%22%3E%E9%BE%8D%3C/text%3E%3C/svg%3E">
-  <meta name="description" content="Jade Dynasty — a premium Mahjong Solitaire game with a 200-level world campaign, achievements, collections, daily puzzles and timed challenges.">
+  <meta name="description" content="Jade Dynasty — a premium Mahjong Solitaire game with a 500-level world campaign, achievements, collections, daily puzzles and timed challenges.">
   <title>Jade Dynasty — Mahjong Legends</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,12 +47,12 @@
         <div class="landing-seal">龍</div>
         <p class="eyebrow">A WORLD OF STRATEGY & SERENITY</p>
         <h2>Welcome to <em>Jade Dynasty</em></h2>
-        <p class="landing-copy">Enter the garden, match the tiles, and journey through 200 legendary levels.</p>
+        <p class="landing-copy">Enter the garden, match the tiles, and journey through 500 legendary levels across 15 realms.</p>
         <div class="landing-actions">
           <button class="landing-primary" id="landingPlayButton">▶ Play Mahjong</button>
           <button class="landing-secondary" id="landingResumeButton">↗ Resume game</button>
         </div>
-        <div class="landing-install-row"><span id="installStatus">Install the game for a home-screen experience</span><button class="install-button" id="installButton"><span>⇩</span> Install app</button></div>
+        <div class="landing-install-row"><span id="installStatus">Install the game for a home-screen experience</span><button class="install-button" id="installButton"><span>⇩</span> Install app</button></div><div class="empire-wallet"><span>YOUR COIN PURSE</span><strong>◈ <b id="walletCount">0</b></strong><small id="boardAudit">Solvable board generator</small></div>
       </section>
     <section class="quick-panel" aria-label="Game modes and progress">
       <button class="mode-card active" id="classicMode"><span class="mode-icon">龍</span><span><strong>Classic garden</strong><small>Play at your own pace</small></span><span class="mode-arrow">↗</span></button>
@@ -76,7 +76,7 @@
         <button class="feature-card" id="duelButton"><span class="feature-symbol">雙</span><span><strong>Local two-player duel</strong><small>Take turns · Highest score wins</small></span><b>↗</b></button>
         <button class="feature-card" id="survivalButton"><span class="feature-symbol">盾</span><span><strong>Survival mode</strong><small>Three mistakes end the run</small></span><b>↗</b></button>
         <button class="feature-card" id="leaderboardButton"><span class="feature-symbol">榜</span><span><strong>Hall of fame</strong><small>Personal best records</small></span><b>↗</b></button>
-        <button class="feature-card" id="rewardsButton"><span class="feature-symbol">寶</span><span><strong>Daily treasure</strong><small id="rewardSummary">Claim today's reward</small></span><b>↗</b></button>
+        <button class="feature-card" id="rewardsButton"><span class="feature-symbol">寶</span><span><strong>Daily treasure</strong><small id="rewardSummary">Claim today's reward</small></span><b>↗</b></button><button class="feature-card" id="shopButton"><span class="feature-symbol">錢</span><span><strong>Coin atelier</strong><small>Spend coins on tile collections</small></span><b>↗</b></button><button class="feature-card" id="spinButton"><span class="feature-symbol">☯</span><span><strong>Fortune wheel</strong><small id="spinSummary">One free spin today</small></span><b>↗</b></button><button class="feature-card" id="backupButton"><span class="feature-symbol">⇧</span><span><strong>Backup & restore</strong><small>Keep your progress safe</small></span><b>↗</b></button>
       </div>
     </section>
 
@@ -86,7 +86,7 @@
     <section id="gameScreen" class="game-screen hidden" aria-label="Active Mahjong game">
       <div class="game-nav">
         <button class="tool-button" id="gameMenuButton">⌂ Game menu</button>
-        <span id="gameModeLabel">JADE GARDEN</span>
+        <span id="gameModeLabel">JADE GARDEN</span><button class="tool-button" id="fullscreenButton">⛶ Full screen</button>
         <button class="tool-button" id="gameInstallButton">⇩ Install</button>
       </div>
     <section class="game-panel" aria-label="Mahjong game">
