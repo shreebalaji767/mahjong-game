@@ -38,10 +38,10 @@ A tile is free when at least one horizontal side is open. Each generated board i
 
 ## Controls
 - `H` Hint · `S` Shuffle · `N` New game · `M` Sound · `P` Pause · `Esc` Close dialog
+- Or use the on-screen controls.
 
 ## Install and offline play
 Open the GitHub Pages URL in a supported browser and choose **Install app** or **Add to Home Screen**. After the first successful load, the service worker caches the game shell for offline use.
-- Or use the on-screen controls.
 
 ## Save data
 Game progress, campaign level, XP, achievements, tile collection, quests, coins, records, settings and statistics are stored in this browser's local storage. They are not uploaded to a server. Clearing browser storage or changing browsers/devices will reset this local profile.
