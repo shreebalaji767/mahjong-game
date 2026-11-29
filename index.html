@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#092b25">
-  <meta name="description" content="A luxurious 3D-style Mahjong Solitaire game. Match the free tiles and clear the board.">
+  <meta name="description" content="Jade Dynasty — a polished Mahjong Solitaire game with dimensional tiles, daily puzzles, layouts and progress tracking.">
   <title>Jade Dynasty — Mahjong Solitaire</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-theme="jade">
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <main class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Jade Dynasty home">
-        <span class="brand-mark">龍</span>
-        <span><strong>JADE DYNASTY</strong><small>MAHJONG SOLITAIRE</small></span>
+        <span class="brand-mark">龍</span><span><strong>JADE DYNASTY</strong><small>MAHJONG SOLITAIRE</small></span>
       </a>
       <div class="top-actions">
-        <button class="icon-button" id="soundButton" aria-label="Toggle sound" title="Toggle sound">♫</button>
+        <button class="icon-button" id="soundButton" aria-label="Toggle sound" title="Sound (M)">♫</button>
+        <button class="icon-button" id="statsButton" aria-label="Statistics" title="Statistics">▤</button>
+        <button class="icon-button" id="settingsButton" aria-label="Settings" title="Settings">⚙</button>
         <button class="icon-button" id="helpButton" aria-label="How to play" title="How to play">?</button>
       </div>
     </header>
@@ -36,41 +37,39 @@
         <div class="stat"><span class="stat-label">TIME</span><strong id="timer">00:00</strong></div>
         <div class="stat"><span class="stat-label">SCORE</span><strong id="score">0000</strong></div>
         <div class="stat"><span class="stat-label">PAIRS LEFT</span><strong id="pairsLeft">24</strong></div>
+        <div class="stat streak-stat"><span class="stat-label">BEST STREAK</span><strong id="streak">×0</strong></div>
         <div class="toolbar-actions">
           <button class="tool-button" id="undoButton" disabled><span>↶</span> Undo</button>
-          <button class="tool-button" id="hintButton"><span>✧</span> Hint</button>
-          <button class="tool-button" id="shuffleButton"><span>⤨</span> Shuffle</button>
-          <button class="tool-button primary" id="newGameButton"><span>＋</span> New game</button>
+          <button class="tool-button" id="hintButton"><span>✧</span> Hint <kbd>H</kbd></button>
+          <button class="tool-button" id="shuffleButton"><span>⤨</span> Shuffle <kbd>S</kbd></button>
+          <button class="tool-button primary" id="newGameButton"><span>＋</span> New game <kbd>N</kbd></button>
         </div>
       </div>
 
       <div class="board-frame">
         <div class="board-ornament ornament-top">✦</div>
-        <div class="board-heading"><span>✧</span> THE JADE GARDEN <span>✧</span></div>
+        <div class="board-meta"><div class="board-heading"><span>✧</span> THE JADE GARDEN <span>✧</span></div><span class="layout-chip" id="layoutLabel">CLASSIC · 24 PAIRS</span></div>
         <div id="board" class="board" aria-label="Mahjong tile board"></div>
         <div class="board-footer"><span>✦</span> EVERY MATCH RESTORES BALANCE <span>✦</span></div>
       </div>
       <div class="game-message" id="message" aria-live="polite">Choose two identical free tiles to make a match.</div>
     </section>
 
-    <footer class="footer">
-      <span>CRAFTED FOR A MOMENT OF CALM</span>
-      <span class="footer-dot">◆</span>
-      <span>JADE DYNASTY · 01</span>
-    </footer>
+    <section class="quick-panel" aria-label="Game modes and progress">
+      <button class="mode-card active" id="classicMode"><span class="mode-icon">龍</span><span><strong>Classic garden</strong><small>Play at your own pace</small></span><span class="mode-arrow">↗</span></button>
+      <button class="mode-card" id="dailyMode"><span class="mode-icon">日</span><span><strong>Daily challenge</strong><small id="dailyDate">A fresh puzzle every day</small></span><span class="mode-arrow">↗</span></button>
+      <div class="progress-card"><div><span class="stat-label">PUZZLES CLEARED</span><strong id="winsCount">0</strong></div><div class="progress-track"><span id="winProgress"></span></div><small id="bestTime">Best time —</small></div>
+    </section>
+
+    <footer class="footer"><span>CRAFTED FOR A MOMENT OF CALM</span><span class="footer-dot">◆</span><span>JADE DYNASTY · 02</span></footer>
   </main>
 
   <div class="modal-backdrop hidden" id="modal">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="closeModal" aria-label="Close">×</button>
-      <div class="modal-emblem" id="modalEmblem">龍</div>
-      <p class="eyebrow">JADE DYNASTY</p>
-      <h2 id="modalTitle">How to play</h2>
-      <div id="modalContent" class="modal-content">
-        <p>Match two identical tiles to remove them from the garden.</p>
-        <ul><li>A tile is free when no tile covers it.</li><li>It must have an open side on its left or right.</li><li>Clear every pair to complete the puzzle.</li></ul>
-        <p>Use Hint when you need a nudge, Undo to take back a move, or Shuffle to rearrange the remaining tiles.</p>
-      </div>
+      <div class="modal-emblem" id="modalEmblem">龍</div><p class="eyebrow">JADE DYNASTY</p>
+      <h2 id="modalTitle">How to play</h2><div id="modalContent" class="modal-content"></div>
+      <div id="modalExtra" class="modal-extra"></div>
       <button class="modal-cta" id="modalAction">Let’s play</button>
     </section>
   </div>
