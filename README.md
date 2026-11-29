@@ -16,12 +16,20 @@ Open `index.html` in a modern browser.
 - **Relaxed, Standard and Expert** scoring levels apply different score multipliers.
 - **Jade, Midnight and Rosewood** table finishes.
 - Sound effects, statistics, local save/resume, streaks, keyboard shortcuts and responsive touch-friendly controls.
-- **100-level campaign:** unlock levels in sequence, with board layouts and scoring difficulty progressing as you advance.
+- **200-level world campaign:** ten regions with twenty unlockable gardens each; every tenth garden awards a boss bonus.
 - **Player profile:** earn XP, increase your player level, track campaign progress, daily streaks and timed records.
 - **Achievements:** unlock milestones for wins, campaign progress, daily play, combos, scores and collecting tile sets.
-- **Tile atelier:** equip ivory, jade, porcelain, blossom and obsidian tile finishes as XP unlocks them.
+- **Tile atelier:** twenty collectible tile finishes unlock as XP grows.
 - **Power-ups:** use two celestial-match power-ups per garden to clear an available matching pair.
 - **Timed challenge:** race to clear pairs in a three-minute round and record your best score.
+- **Daily and weekly quests:** complete missions for coins, plus daily login treasure and streak bonuses.
+- **Endless garden:** chain boards together for a longer high-score run.
+- **Survival mode:** three mismatches end the run; hints are limited.
+- **Local two-player duel:** take turns on one device; matching pairs earn points and the highest score wins.
+- **Hall of fame:** review personal local records across game modes.
+- **Profile customization:** select an avatar and track coins, XP, streaks and records.
+- **Accessibility:** high contrast, pattern-assisted tile edges, reduced motion and optional vibration.
+- **Installable offline PWA:** install from a supported browser; the service worker caches the game shell for offline play.
 - **Atmospheres:** choose the jade garden, imperial palace, moonlit pavilion or cherry-blossom environment; reduce ambient effects and motion in settings.
 - **Scoring:** match streaks add combo points, and a completed board receives a perfect-clear bonus.
 
@@ -30,10 +38,13 @@ A tile is free when at least one horizontal side is open. Each generated board i
 
 ## Controls
 - `H` Hint · `S` Shuffle · `N` New game · `M` Sound · `P` Pause · `Esc` Close dialog
+
+## Install and offline play
+Open the GitHub Pages URL in a supported browser and choose **Install app** or **Add to Home Screen**. After the first successful load, the service worker caches the game shell for offline use.
 - Or use the on-screen controls.
 
 ## Save data
-Game progress, campaign level, XP, achievements, tile collection, settings and statistics are stored in this browser's local storage. They are not uploaded to a server. Clearing browser storage or changing browsers/devices will reset this local profile.
+Game progress, campaign level, XP, achievements, tile collection, quests, coins, records, settings and statistics are stored in this browser's local storage. They are not uploaded to a server. Clearing browser storage or changing browsers/devices will reset this local profile.
 
 ## Publish with GitHub Pages
 1. Open the repository's **Settings → Pages**.
