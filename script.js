@@ -149,8 +149,8 @@
 
 
   let deferredInstallPrompt=null;
-  function showLandingScreen(){saveResume();if(timer){clearInterval(timer);timer=null}if(started)paused=true;const pauseControl=$("pauseButton");if(pauseControl&&started)pauseControl.innerHTML="<span>▶</span> Play";document.getElementById("landingScreen").classList.remove("hidden");document.getElementById("gameScreen").classList.add("hidden");sessionStorage.setItem("jadeDynastyView","landing");closeModal()}
-  function showGameScreen(){document.getElementById("landingScreen").classList.add("hidden");document.getElementById("gameScreen").classList.remove("hidden");sessionStorage.setItem("jadeDynastyView","game");if(paused){paused=false;if(started&&!timer)startTimer()}const pb=$("pauseButton");if(pb)pb.innerHTML="<span>Ⅱ</span> Pause";const label=$("gameModeLabel");if(label)label.textContent=(gameMode||"classic").toUpperCase()+" · JADE GARDEN"}
+  function showLandingScreen(){if(timer){clearInterval(timer);timer=null}if(started)paused=true;saveResume();const pauseControl=$("pauseButton");if(pauseControl&&started)pauseControl.innerHTML="<span>▶</span> Play";document.getElementById("landingScreen").classList.remove("hidden");document.getElementById("gameScreen").classList.add("hidden");sessionStorage.setItem("jadeDynastyView","landing");closeModal()}
+  function showGameScreen(resume=true){document.getElementById("landingScreen").classList.add("hidden");document.getElementById("gameScreen").classList.remove("hidden");sessionStorage.setItem("jadeDynastyView","game");if(paused&&resume){paused=false;if(started&&!timer)startTimer()}const pb=$("pauseButton");if(pb)pb.innerHTML=paused?"<span>▶</span> Play":"<span>Ⅱ</span> Pause";const label=$("gameModeLabel");if(label)label.textContent=(gameMode||"classic").toUpperCase()+" · JADE GARDEN"}
   function exitToMenu(){if(timer){clearInterval(timer);timer=null}if(started)paused=true;saveResume();showLandingScreen();setMessage("Your garden is saved. Resume whenever you are ready.")}
   function installApp(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(choice=>{const status=$("installStatus");if(status)status.textContent=choice.outcome==="accepted"?"Mahjong Legends installed.":"Installation was cancelled.";deferredInstallPrompt=null}).catch(()=>{deferredInstallPrompt=null});return}openModal("Install Mahjong Legends","⇩","<p>Use your browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>. Once installed, launch Mahjong Legends from your device like an app.</p>")}
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;["installButton","installTopButton","gameInstallButton"].forEach(id=>{const el=$(id);if(el)el.classList.add("install-ready")});const status=$("installStatus");if(status)status.textContent="Ready to install on this device"});
@@ -168,7 +168,7 @@
   const v4SaveResume=saveResume;
   saveResume=function(){v4SaveResume();if(profile.resume)profile.resume.gameMode=gameMode};
   const v4LoadResume=loadResume;
-  loadResume=function(){const ok=v4LoadResume();if(ok&&profile.resume&&profile.resume.gameMode)gameMode=profile.resume.gameMode;refreshV4();return ok};
+  loadResume=function(){const ok=v4LoadResume();if(ok&&profile.resume){if(profile.resume.gameMode)gameMode=profile.resume.gameMode;paused=!!profile.resume.paused;if(paused&&timer){clearInterval(timer);timer=null}}refreshV4();return ok};
   const v3TimeUp=timeUp;
   timeUp=function(){const pairs=tiles.filter(t=>t.removed).length/2;saveReplay("timed",score,elapsed);v3TimeUp();recordRun("timed",score,pairs,elapsed);};
   const v3Refresh=refreshV3;
@@ -176,7 +176,7 @@
   refreshV4();
 
   updateProgress();if(!loadResume())makeGame({showGame:false});
-  const rememberedView=sessionStorage.getItem("jadeDynastyView");if(rememberedView==="game"){showGameScreen()}else{showLandingScreen()}
+  const rememberedView=sessionStorage.getItem("jadeDynastyView");if(rememberedView==="game"){showGameScreen(false);if(paused)openModal("Game paused","Ⅱ","<p>Your saved game is still paused. Press Play to continue.</p>","","Play");modalAction.onclick=()=>{paused=false;if(started&&!timer)startTimer();$("pauseButton").innerHTML="<span>Ⅱ</span> Pause";closeModal()}}else{showLandingScreen()}
   if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
   window.addEventListener("beforeunload",saveResume);
 })();
