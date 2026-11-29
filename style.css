@@ -163,3 +163,18 @@ body[data-colorblind="on"] .tile-face:after{content:"◆";display:block;font-siz
 .topbar{max-width:900px;margin:0 auto 12px}
 @keyframes landingReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:560px){.landing-screen{padding-top:20px}.minimal-hero{padding:22px 12px 18px;margin-bottom:18px}.minimal-hero .landing-seal{width:48px;height:48px;font-size:26px;margin-bottom:17px}.minimal-hero .landing-actions{flex-direction:column;align-items:stretch;max-width:300px;margin:22px auto 10px}.minimal-hero .landing-primary,.minimal-hero .landing-secondary{width:100%}.quick-panel{gap:7px}.quick-panel .mode-card{padding:10px;min-width:0}.quick-panel .mode-card strong{font-size:10px}.quick-panel .mode-card small{font-size:9px}.top-actions #musicButton,.top-actions #statsButton,.top-actions #helpButton{display:none}}
+
+:root{--tile-scale:1;--tile-w:clamp(calc(34px * var(--tile-scale)),calc(6.1vw * var(--tile-scale)),calc(68px * var(--tile-scale)))}
+.last-played{margin:12px 0 0;color:#91a99a;font-size:10px;letter-spacing:.035em}
+#landingResumeButton[hidden],#landingResumeButton:disabled{display:none!important}
+.v6-toast{position:fixed;z-index:10000;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,440px);padding:12px 18px;border:1px solid #d8b87588;border-radius:10px;background:#092b25;color:#fff8e8;box-shadow:0 12px 40px #0008;font:600 12px Manrope,sans-serif;text-align:center}
+.modal-extra .restore-preview{margin:12px 0;padding:13px;border:1px solid #d8b87555;background:#ffffff08;border-radius:8px}
+.modal-extra .restore-preview strong{color:#f0d99e}
+.modal-extra .restore-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.modal-extra .restore-actions button{flex:1;min-width:120px}
+.login-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}
+.calendar-day{display:grid;gap:7px;place-items:center;padding:9px 2px;border:1px solid #d8b87533;background:#ffffff08;border-radius:7px}
+.calendar-day small{font-size:7px;color:#9eb3a5}.calendar-day strong{font-size:10px;color:#f0d99e}
+.calendar-day.claimed{background:#d8b87520;border-color:#d8b87588}
+body[data-contrast="high"] .mode-card,body[data-contrast="high"] .feature-card,body[data-contrast="high"] .tool-button{border-color:#fff!important}
+@media(max-width:420px){.calendar-day{padding:7px 1px}.calendar-day small{font-size:6px}}
