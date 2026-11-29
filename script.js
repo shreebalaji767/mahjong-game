@@ -156,17 +156,8 @@
       const item = deck[index++];
       tiles.push({ ...item, row, col, layer: 0, removed: false });
     }
-    // A raised central crown gives the board visible depth while keeping every tile playable.
-    [ [2,2], [2,3], [3,2], [3,3] ].forEach(([row,col], i) => {
-      const item = deck[index++];
-      tiles.push({ ...item, row, col, layer: 1, removed: false });
-    });
-    // The four crown tiles are paired with four matching faces on the base layer.
-    for (let i = 0; i < 4; i++) {
-      const crown = tiles[48 + i];
-      const partner = tiles.find(t => t.layer === 0 && t.face === crown.face && t.id !== crown.id);
-      if (partner) partner.face = deck[(index + i) % deck.length][0];
-    }
+    // The board uses 24 pairs across six rows and eight columns. Tile thickness and
+    // perspective create the 3D presentation; keeping one logical layer preserves fair rules.
     // Guarantee a playable opening by arranging a matching pair at opposite edges.
     const left = tiles.find(t => t.layer === 0 && t.col === 0);
     const right = tiles.find(t => t.layer === 0 && t.col === 7 && t.row === 0);
