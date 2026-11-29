@@ -164,6 +164,9 @@
   $("settingsButton").addEventListener("click",showV5Settings);
   document.body.dataset.contrast=profile.contrast||"normal";document.body.dataset.colorblind=profile.colorblind||"off";
   $("shopButton").addEventListener("click",showShop);$("spinButton").addEventListener("click",dailySpin);$("backupButton").addEventListener("click",showBackup);$("fullscreenButton").addEventListener("click",toggleFullscreen);
+  const exploreModesButton=$("exploreModesButton"),landingMore=$("landingMore");
+  if(exploreModesButton&&landingMore)exploreModesButton.addEventListener("click",()=>{const opened=landingMore.classList.toggle("is-open");exploreModesButton.setAttribute("aria-expanded",String(opened));exploreModesButton.innerHTML=opened?'Close modes <span>−</span>':'Explore modes <span>＋</span>'});
+
   document.addEventListener("fullscreenchange",()=>{const b=$("fullscreenButton");if(b)b.textContent=document.fullscreenElement?"⛶ Exit full screen":"⛶ Full screen"});
   window.addEventListener("orientationchange",()=>setTimeout(()=>{if(board)render()},180));
 
