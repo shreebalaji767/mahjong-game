@@ -133,6 +133,7 @@
     const remaining = tiles.filter(t => !t.removed);
     const deck = shuffleArray(remaining.map(t => t.face));
     remaining.forEach((tile, i) => tile.face = deck[i]);
+    history = []; // A reshuffle changes tile identities, so older undo snapshots are no longer valid.
     selected = null; render(); setMessage("The remaining tiles have been reshuffled.");
     if (soundOn) playTone(420, .12);
   }
