@@ -94,3 +94,22 @@ body[data-colorblind="on"] .tile-symbol{font-weight:900;text-shadow:1px 1px #fff
 .tile.skin-ivory .tile-face{background:linear-gradient(135deg,#fffef7,#eee7d4 55%,#d8cbb0);color:#675338}
 .tile.skin-azure .tile-face{background:linear-gradient(135deg,#edfaff,#c1e3ef 55%,#81b6ce);color:#1e536e}
 .tile.skin-imperial .tile-face{background:linear-gradient(135deg,#fff4d9,#e7c47b 55%,#b98b3e);color:#603c13}
+
+/* Landing page, install controls and in-game navigation */
+.hidden{display:none!important}
+.landing-screen{display:block}
+.landing-hero{max-width:760px;margin:0 auto 25px;padding:30px 22px 24px;text-align:center;border:1px solid #d8b87555;background:radial-gradient(ellipse at 50% 0%,#d8b87517,transparent 68%),linear-gradient(145deg,#ffffff0b,#ffffff02);box-shadow:0 18px 60px #0004}
+.landing-seal{width:64px;height:64px;margin:0 auto 14px;display:grid;place-items:center;border:1px solid #d8b8759c;color:#f0d99e;font:38px serif;box-shadow:inset 0 0 20px #d8b8751b,0 0 32px #d8b87516}
+.landing-hero h2{margin:12px 0 8px;font:500 clamp(27px,4vw,42px) Cinzel,serif}.landing-hero h2 em{color:var(--gold-bright);font-weight:500}
+.landing-copy{max-width:520px;margin:0 auto;color:#b4c5b8;font-size:12px;line-height:1.8}
+.landing-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 17px}
+.landing-primary,.landing-secondary,.install-button{border:1px solid #d8b87588;padding:12px 19px;cursor:pointer;font-weight:800;font-size:11px;letter-spacing:.04em}
+.landing-primary{background:linear-gradient(135deg,#f0d99e,#b78d4b);color:#1c251b}.landing-secondary,.install-button{background:#ffffff08;color:#f0d99e}
+.landing-primary:hover,.landing-secondary:hover,.install-button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.landing-install-row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;color:#9eb3a5;font-size:9px}
+.install-button{padding:8px 12px}.install-button span{font-size:15px;margin-right:5px}.install-ready{border-color:#f0d99e;box-shadow:0 0 0 2px #d8b87520}
+.game-screen{padding-bottom:22px}
+.game-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px;padding:9px 11px;border:1px solid #d8b87535;background:#ffffff08;color:#d8b875;font:700 9px Cinzel,serif;letter-spacing:.16em}
+.game-nav .tool-button{font-family:Manrope,sans-serif;letter-spacing:0}
+#exitGameButton{border-color:#bd81715e;color:#f0c1ae}
+@media(max-width:520px){.app-shell{width:min(100% - 22px,1180px)}.landing-hero{padding:24px 14px}.game-nav{font-size:8px}.game-nav .tool-button{padding:8px 9px;font-size:9px}.landing-install-row{flex-direction:column}}
