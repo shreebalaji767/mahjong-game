@@ -19,7 +19,8 @@
   let profile=safeRead();
   function saveProfile(){safeWrite(profile);updateProgress()}
   function seededRandom(seed){let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-  function localDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}\n  function dateSeed(){return Number(localDate().replace(/-/g,""))}
+  function localDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function dateSeed(){return Number(localDate().replace(/-/g,""))}
   function shuffleArray(a,rng=Math.random){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
   function positions(){const out=[];layouts[currentLayout].rows.forEach((cols,row)=>cols.forEach(col=>out.push({row,col})));return out}
   function isFree(tile,list=tiles){if(!tile||tile.removed)return false;const left=list.some(o=>!o.removed&&o.row===tile.row&&o.col===tile.col-1);const right=list.some(o=>!o.removed&&o.row===tile.row&&o.col===tile.col+1);return !left||!right}
