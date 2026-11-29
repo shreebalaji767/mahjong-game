@@ -1,6 +1,6 @@
 # Jade Dynasty — Mahjong Solitaire
 
-A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. V4 Mahjong Legends adds a 200-level world campaign, daily and weekly quests, rewards, endless and survival modes, local two-player duels, a personal hall of fame, twenty tile finishes, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
+A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. V4 Mahjong Legends adds a 500-level world campaign, daily and weekly quests, rewards, endless and survival modes, local two-player duels, a personal hall of fame, twenty tile finishes, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
 
 ## Play locally
 Open `index.html` in a modern browser. The landing page is the home menu; choose **Play Mahjong** or a game mode to enter a board. Click the Jade Dynasty logo to return to the landing page. **Pause / Play** freezes and resumes the timer, and **Exit game** saves the current board and returns to the menu. Refreshing the browser reloads the current screen instead of redirecting to the landing page.
@@ -40,6 +40,14 @@ A tile is free when at least one horizontal side is open. Each generated board i
 ## Controls
 - `H` Hint · `S` Shuffle · `N` New game · `M` Sound · `P` Pause · `Esc` Close dialog
 - Or use the on-screen controls.
+
+## V5 Mahjong Empire
+- 500 campaign gardens across 15 regions, with a paged level selector.
+- Coin atelier for permanently unlocking tile collections, plus a once-daily fortune reward.
+- Downloadable JSON progress backups and validated restore on the same or another device.
+- Full-screen play, landscape-aware layout, improved keyboard focus and color accessibility.
+- The board generator records a verification audit for its constructive legal-pair sequence; progress and undo history auto-save locally.
+- Coins, saves and records remain on the device. Global leaderboards, cloud sync and online multiplayer require a backend and are not included in this static release.
 
 ## Install and offline play
 Open the GitHub Pages URL in a supported browser and choose **Install app** or **Add to Home Screen**. After the first successful load, the service worker caches the game shell for offline use.
