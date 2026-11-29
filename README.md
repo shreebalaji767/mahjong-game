@@ -1,6 +1,6 @@
 # Jade Dynasty — Mahjong Solitaire
 
-A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. V4 Mahjong Legends adds a 200-level world campaign, daily and weekly quests, rewards, endless and survival modes, a personal hall of fame, twenty tile finishes, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
+A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. V4 Mahjong Legends adds a 200-level world campaign, daily and weekly quests, rewards, endless and survival modes, local two-player duels, a personal hall of fame, twenty tile finishes, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
 
 ## Play locally
 Open `index.html` in a modern browser.
