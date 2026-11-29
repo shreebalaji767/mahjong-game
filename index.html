@@ -36,32 +36,27 @@
     </header>
 
     <section id="landingScreen" class="landing-screen">
-    <section class="intro">
-      <div class="eyebrow"><span></span> THE CLASSIC TILE PUZZLE <span></span></div>
-      <h1>Find your <em>harmony.</em></h1>
-      <p>Pair the matching tiles. Clear the board. Find your calm.</p>
-    </section>
-
-
-      <section class="landing-hero">
+      <section class="landing-hero minimal-hero">
         <div class="landing-seal">龍</div>
-        <p class="eyebrow">A WORLD OF STRATEGY & SERENITY</p>
-        <h2>Welcome to <em>Jade Dynasty</em></h2>
-        <p class="landing-copy">Enter the garden, match the tiles, and journey through 500 legendary levels across 15 realms.</p>
+        <p class="eyebrow">JADE DYNASTY</p>
+        <h1>Find your <em>harmony.</em></h1>
+        <p class="landing-copy">A quiet moment. A thoughtful match.</p>
         <div class="landing-actions">
-          <button class="landing-primary" id="landingPlayButton">▶ Play Mahjong</button>
-          <button class="landing-secondary" id="landingResumeButton">↗ Resume game</button>
+          <button class="landing-primary" id="landingPlayButton">Play Mahjong <span aria-hidden="true">→</span></button>
+          <button class="landing-secondary" id="landingResumeButton">Resume game</button>
         </div>
-        <div class="landing-install-row"><span id="installStatus">Install the game for a home-screen experience</span><button class="install-button" id="installButton"><span>⇩</span> Install app</button></div><div class="empire-wallet"><span>YOUR COIN PURSE</span><strong>◈ <b id="walletCount">0</b></strong><small id="boardAudit">Solvable board generator</small></div>
+        <div class="landing-install-row"><span id="installStatus">Play anywhere, anytime</span><button class="install-button" id="installButton"><span>⇩</span> Install</button></div>
       </section>
     <section class="quick-panel" aria-label="Game modes and progress">
       <button class="mode-card active" id="classicMode"><span class="mode-icon">龍</span><span><strong>Classic garden</strong><small>Play at your own pace</small></span><span class="mode-arrow">↗</span></button>
       <button class="mode-card" id="dailyMode"><span class="mode-icon">日</span><span><strong>Daily challenge</strong><small id="dailyDate">A fresh puzzle every day</small></span><span class="mode-arrow">↗</span></button>
-      <div class="progress-card"><div><span class="stat-label">PUZZLES CLEARED</span><strong id="winsCount">0</strong></div><div class="progress-track"><span id="winProgress"></span></div><small id="bestTime">Best time —</small></div>
+      <div class="progress-card"><div><span class="stat-label">PUZZLES CLEARED</span><strong id="winsCount">0</strong></div><small id="bestTime">Best time —</small><div class="progress-track"><span id="winProgress"></span></div></div>
     </section>
 
+    <div class="explore-row"><button id="exploreModesButton" class="explore-button" aria-expanded="false">Explore modes <span>＋</span></button></div>
+    <div id="landingMore" class="landing-more">
     <section class="feature-panel" aria-label="Expanded game features">
-      <button class="feature-card" id="campaignButton"><span class="feature-symbol">百</span><span><strong>200-level world campaign</strong><small id="campaignProgress">Level 1 · Begin your journey</small></span><b>↗</b></button>
+      <button class="feature-card" id="campaignButton"><span class="feature-symbol">百</span><span><strong>500-level world campaign</strong><small id="campaignProgress">Level 1 · Begin your journey</small></span><b>↗</b></button>
       <button class="feature-card" id="collectionButton"><span class="feature-symbol">玉</span><span><strong>Tile collection</strong><small id="collectionSummary">Discover new tile finishes</small></span><b>↗</b></button>
       <button class="feature-card" id="profileButton"><span class="feature-symbol">★</span><span><strong>Player profile</strong><small id="profileSummary">0 XP · Novice</small></span><b>↗</b></button>
       <button class="feature-card" id="timedButton"><span class="feature-symbol">⌛</span><span><strong>Timed challenge</strong><small>Race the clock · 3 minutes</small></span><b>↗</b></button>
@@ -80,6 +75,7 @@
       </div>
     </section>
 
+    </div>
     <footer class="footer"><span>CRAFTED FOR A MOMENT OF CALM</span><span class="footer-dot">◆</span><span>JADE DYNASTY · 05</span></footer>
 
     </section>
