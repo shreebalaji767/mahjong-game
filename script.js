@@ -146,6 +146,11 @@
   $("settingsButton").removeEventListener("click",v3Settings);
   $("settingsButton").addEventListener("click",showV4Settings);
   document.body.dataset.contrast=profile.contrast||"normal";document.body.dataset.colorblind=profile.colorblind||"off";
+
+  const v4SaveResume=saveResume;
+  saveResume=function(){v4SaveResume();if(profile.resume)profile.resume.gameMode=gameMode};
+  const v4LoadResume=loadResume;
+  loadResume=function(){const ok=v4LoadResume();if(ok&&profile.resume&&profile.resume.gameMode)gameMode=profile.resume.gameMode;refreshV4();return ok};
   const v3TimeUp=timeUp;
   timeUp=function(){const pairs=tiles.filter(t=>t.removed).length/2;saveReplay("timed",score,elapsed);v3TimeUp();recordRun("timed",score,pairs,elapsed);};
   const v3Refresh=refreshV3;
