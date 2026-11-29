@@ -1,6 +1,6 @@
 # Jade Dynasty — Mahjong Solitaire
 
-A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. It runs as a static site with no build step, framework, backend or external game dependency.
+A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. The V3 Ultimate Edition adds a 100-level campaign, player progression, achievements, tile collections, animated environments, power-ups and timed challenges. It runs as a static site with no build step, framework, backend or external game dependency.
 
 ## Play locally
 Open `index.html` in a modern browser.
@@ -16,16 +16,24 @@ Open `index.html` in a modern browser.
 - **Relaxed, Standard and Expert** scoring levels apply different score multipliers.
 - **Jade, Midnight and Rosewood** table finishes.
 - Sound effects, statistics, local save/resume, streaks, keyboard shortcuts and responsive touch-friendly controls.
+- **100-level campaign:** unlock levels in sequence, with board layouts and scoring difficulty progressing as you advance.
+- **Player profile:** earn XP, increase your player level, track campaign progress, daily streaks and timed records.
+- **Achievements:** unlock milestones for wins, campaign progress, daily play, combos, scores and collecting tile sets.
+- **Tile atelier:** equip ivory, jade, porcelain, blossom and obsidian tile finishes as XP unlocks them.
+- **Power-ups:** use two celestial-match power-ups per garden to clear an available matching pair.
+- **Timed challenge:** race to clear pairs in a three-minute round and record your best score.
+- **Atmospheres:** choose the jade garden, imperial palace, moonlit pavilion or cherry-blossom environment; reduce ambient effects and motion in settings.
+- **Scoring:** match streaks add combo points, and a completed board receives a perfect-clear bonus.
 
 ## Rules and solvability
 A tile is free when at least one horizontal side is open. Each generated board is assigned faces from a legal pair-removal sequence, so the initial puzzle has a guaranteed solution. Shuffle uses the same method for the remaining positions.
 
 ## Controls
-- `H` Hint · `S` Shuffle · `N` New game · `M` Sound · `Esc` Close dialog
+- `H` Hint · `S` Shuffle · `N` New game · `M` Sound · `P` Pause · `Esc` Close dialog
 - Or use the on-screen controls.
 
 ## Save data
-Game progress and statistics are stored in this browser's local storage. They are not uploaded to a server.
+Game progress, campaign level, XP, achievements, tile collection, settings and statistics are stored in this browser's local storage. They are not uploaded to a server. Clearing browser storage or changing browsers/devices will reset this local profile.
 
 ## Publish with GitHub Pages
 1. Open the repository's **Settings → Pages**.
