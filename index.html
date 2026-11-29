@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#092b25">
+  <meta name="description" content="A luxurious 3D-style Mahjong Solitaire game. Match the free tiles and clear the board.">
+  <title>Jade Dynasty — Mahjong Solitaire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Jade Dynasty home">
+        <span class="brand-mark">龍</span>
+        <span><strong>JADE DYNASTY</strong><small>MAHJONG SOLITAIRE</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" id="soundButton" aria-label="Toggle sound" title="Toggle sound">♫</button>
+        <button class="icon-button" id="helpButton" aria-label="How to play" title="How to play">?</button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div class="eyebrow"><span></span> THE CLASSIC TILE PUZZLE <span></span></div>
+      <h1>Find your <em>harmony.</em></h1>
+      <p>Pair the matching tiles. Clear the board. Find your calm.</p>
+    </section>
+
+    <section class="game-panel" aria-label="Mahjong game">
+      <div class="game-toolbar">
+        <div class="stat"><span class="stat-label">TIME</span><strong id="timer">00:00</strong></div>
+        <div class="stat"><span class="stat-label">SCORE</span><strong id="score">0000</strong></div>
+        <div class="stat"><span class="stat-label">PAIRS LEFT</span><strong id="pairsLeft">24</strong></div>
+        <div class="toolbar-actions">
+          <button class="tool-button" id="undoButton" disabled><span>↶</span> Undo</button>
+          <button class="tool-button" id="hintButton"><span>✧</span> Hint</button>
+          <button class="tool-button" id="shuffleButton"><span>⤨</span> Shuffle</button>
+          <button class="tool-button primary" id="newGameButton"><span>＋</span> New game</button>
+        </div>
+      </div>
+
+      <div class="board-frame">
+        <div class="board-ornament ornament-top">✦</div>
+        <div class="board-heading"><span>✧</span> THE JADE GARDEN <span>✧</span></div>
+        <div id="board" class="board" aria-label="Mahjong tile board"></div>
+        <div class="board-footer"><span>✦</span> EVERY MATCH RESTORES BALANCE <span>✦</span></div>
+      </div>
+      <div class="game-message" id="message" aria-live="polite">Choose two identical free tiles to make a match.</div>
+    </section>
+
+    <footer class="footer">
+      <span>CRAFTED FOR A MOMENT OF CALM</span>
+      <span class="footer-dot">◆</span>
+      <span>JADE DYNASTY · 01</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop hidden" id="modal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+      <div class="modal-emblem" id="modalEmblem">龍</div>
+      <p class="eyebrow">JADE DYNASTY</p>
+      <h2 id="modalTitle">How to play</h2>
+      <div id="modalContent" class="modal-content">
+        <p>Match two identical tiles to remove them from the garden.</p>
+        <ul><li>A tile is free when no tile covers it.</li><li>It must have an open side on its left or right.</li><li>Clear every pair to complete the puzzle.</li></ul>
+        <p>Use Hint when you need a nudge, Undo to take back a move, or Shuffle to rearrange the remaining tiles.</p>
+      </div>
+      <button class="modal-cta" id="modalAction">Let’s play</button>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
