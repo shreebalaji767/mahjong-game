@@ -143,6 +143,8 @@
   $("settingsButton").removeEventListener("click",v3Settings);
   $("settingsButton").addEventListener("click",showV4Settings);
   document.body.dataset.contrast=profile.contrast||"normal";document.body.dataset.colorblind=profile.colorblind||"off";
+  const v3TimeUp=timeUp;
+  timeUp=function(){const pairs=tiles.filter(t=>t.removed).length/2;v3TimeUp();recordRun("timed",score,pairs,elapsed);};
   const v3Refresh=refreshV3;
   refreshV3=function(){v3Refresh();refreshV4()};
   refreshV4();
