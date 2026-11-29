@@ -77,3 +77,20 @@ body[data-colorblind="on"] .tile-symbol{font-weight:900;text-shadow:1px 1px #fff
 .modal-extra .claim-button{background:linear-gradient(135deg,#f0d99e,#b78d4b);color:#1c251b;font-weight:800}
 @media(max-width:850px){.v4-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:420px){.v4-grid{grid-template-columns:1fr 1fr}.v4-heading{font-size:9px}.v4-heading small{font-size:7px}}
+
+/* Twenty collectible V4 tile finishes */
+.tile.skin-ruby .tile-face{background:linear-gradient(135deg,#fff0ed,#f0c0b7 55%,#bd716b);color:#792b35}
+.tile.skin-sapphire .tile-face{background:linear-gradient(135deg,#eef6ff,#c5d9f3 55%,#819fce);color:#203e78}
+.tile.skin-emerald .tile-face{background:linear-gradient(135deg,#effff1,#c4e2c8 55%,#81b18d);color:#174e38}
+.tile.skin-amethyst .tile-face{background:linear-gradient(135deg,#f8f0ff,#d9c4ee 55%,#a58ac9);color:#563477}
+.tile.skin-pearl .tile-face{background:linear-gradient(135deg,#fff,#e8e6e2 55%,#c9c5bf);color:#66605a}
+.tile.skin-amber .tile-face{background:linear-gradient(135deg,#fff7df,#eed59b 55%,#c69a4c);color:#704a18}
+.tile.skin-obsidian .tile-face{background:linear-gradient(135deg,#59636a,#26343a 55%,#111a20);color:#f1d69b}
+.tile.skin-coral .tile-face{background:linear-gradient(135deg,#fff1e8,#f5c6b3 55%,#d58e7b);color:#854331}
+.tile.skin-celadon .tile-face{background:linear-gradient(135deg,#f0f7e8,#c8d8b4 55%,#9db48a);color:#405b39}
+.tile.skin-frost .tile-face{background:linear-gradient(135deg,#fff,#dff5fa 55%,#a8d0dd);color:#326078}
+.tile.skin-bronze .tile-face{background:linear-gradient(135deg,#f6e7ce,#c6a276 55%,#87613e);color:#51361e}
+.tile.skin-plum .tile-face{background:linear-gradient(135deg,#fff0f6,#e5c1d5 55%,#bd8eae);color:#713d62}
+.tile.skin-ivory .tile-face{background:linear-gradient(135deg,#fffef7,#eee7d4 55%,#d8cbb0);color:#675338}
+.tile.skin-azure .tile-face{background:linear-gradient(135deg,#edfaff,#c1e3ef 55%,#81b6ce);color:#1e536e}
+.tile.skin-imperial .tile-face{background:linear-gradient(135deg,#fff4d9,#e7c47b 55%,#b98b3e);color:#603c13}
