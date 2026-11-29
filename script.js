@@ -161,8 +161,6 @@
   ["installButton","installTopButton","gameInstallButton"].forEach(id=>$(id).addEventListener("click",installApp));
   $("gameMenuButton").addEventListener("click",exitToMenu);
   $("exitGameButton").addEventListener("click",()=>openModal("Exit to game menu?","⌂","<p>Your current garden will be saved. You can resume it from the landing page.</p>","", "Exit to menu"));
-  const priorModalAction=modalAction.onclick;
-  modalAction.addEventListener("click",()=>{if(modalTitle.textContent==="Exit to game menu?"){exitToMenu()}});
   const priorTogglePause=togglePause;
   togglePause=function(){if(paused){paused=false;if(started)startTimer();$("pauseButton").innerHTML="<span>Ⅱ</span> Pause";closeModal();setMessage("Game resumed.");return}paused=true;if(timer){clearInterval(timer);timer=null}saveResume();$("pauseButton").innerHTML="<span>▶</span> Play";openModal("Game paused","Ⅱ","<p>Your game and timer are paused. Press <strong>Play</strong> to continue, or exit to the game menu to return to the landing page.</p>","", "Play");modalAction.onclick=()=>{paused=false;if(started)startTimer();$("pauseButton").innerHTML="<span>Ⅱ</span> Pause";closeModal();setMessage("Game resumed.")}};
   const v4SaveResume=saveResume;
