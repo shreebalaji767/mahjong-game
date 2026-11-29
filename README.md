@@ -17,7 +17,7 @@ Open `index.html` in a modern browser. The landing page is the home menu; choose
 - **Jade, Midnight and Rosewood** table finishes.
 - Sound effects, statistics, local save/resume, streaks, keyboard shortcuts and responsive touch-friendly controls.
 - **PWA install button:** use the Install app control when the browser offers installation; otherwise follow the browser's Add to Home Screen / Install app menu.
-- **200-level world campaign:** ten regions with twenty unlockable gardens each; every tenth garden awards a boss bonus.
+- **500-level world campaign:** fifteen regions with unlockable gardens; every tenth garden awards a boss bonus.
 - **Player profile:** earn XP, increase your player level, track campaign progress, daily streaks and timed records.
 - **Achievements:** unlock milestones for wins, campaign progress, daily play, combos, scores and collecting tile sets.
 - **Tile atelier:** twenty collectible tile finishes unlock as XP grows.
