@@ -1,0 +1,14 @@
+{
+  "name": "Jade Dynasty — Mahjong Legends",
+  "short_name": "Mahjong Legends",
+  "description": "A premium Mahjong Solitaire puzzle with a 200-level campaign, quests and offline play.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#061d19",
+  "theme_color": "#092b25",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
