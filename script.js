@@ -1366,6 +1366,7 @@
   choose=function(id){
     const before=tiles.filter(t=>t.removed).length,prior=selected,target=tiles.find(t=>t.id===id);
     v14OldChoose(id);
+    const afterMoveCount=tiles.filter(t=>t.removed).length;if(afterMoveCount>before&&gameLog.length&&prior&&target){const recorded=gameLog[gameLog.length-1];recorded.ids=[prior.id,target.id];recorded.faces=[prior.face,target.face]}
     if(before===tiles.filter(t=>t.removed).length&&prior&&target&&prior.id!==target.id&&prior.face!==target.face&&gameMode==="v14speed"){}
     if(gameMode==="v14speed"&&started&&!v14SpeedClock){v14SpeedClock=setInterval(()=>{v14SpeedRemaining--;setMessage("Five-minute speed garden · "+Math.floor(v14SpeedRemaining/60)+":"+String(v14SpeedRemaining%60).padStart(2,"0")+" remaining.");if(v14SpeedRemaining<=0){clearInterval(v14SpeedClock);v14SpeedClock=null;if(timer)clearInterval(timer);timer=null;recordRun("five-minute speed",score,tiles.filter(t=>t.removed).length/2,elapsed);openModal("Speed round finished","⌛","<p>Time expired. You cleared "+(tiles.filter(t=>t.removed).length/2)+" pairs and scored <strong>"+score+"</strong>.</p>");}} ,1000)}
   };
@@ -1384,7 +1385,7 @@
       const r=runs[ri],moves=r.moves||[],remaining=r.startBoard? r.startBoard.length-step*2:null;
       $("v14ReplayInfo").innerHTML="<strong>"+r.mode+"</strong> · "+r.date+" · "+formatTime(r.time)+"<p>Move "+step+" / "+moves.length+" · "+(remaining===null?"Summary-only replay":remaining+" tiles remaining in recorded sequence")+"</p>"+(step?("<p>Last move: "+(moves[step-1].pair||"Match")+" · "+(moves[step-1].time||"")+"</p>"):"<p>Replay ready at the starting position.</p>");
       $("v14ReplayPrev").disabled=step===0;$("v14ReplayNext").disabled=step>=moves.length;
-      $("v14ReplayBoard").textContent=r.startBoard? r.startBoard.filter(t=>!t.removed).length-step*2+" tiles remain · "+moves.slice(0,step).map(m=>m.pair).join("  →  "):"This older replay stores a summary only.";
+      const preview=$("v14ReplayBoard");preview.innerHTML="";if(r.startBoard){const removed=new Set(moves.slice(0,step).flatMap(m=>Array.isArray(m.ids)?m.ids:[]));const remain=r.startBoard.filter(t=>!removed.has(t.id));const grid=document.createElement("div");grid.className="v14-replay-tiles";remain.forEach(t=>{const tile=document.createElement("span");tile.className="v14-replay-tile";tile.style.gridColumn=String(t.col+1);tile.style.gridRow=String(t.row+1);tile.textContent=t.face;tile.title=t.label;grid.appendChild(tile)});preview.appendChild(grid);const caption=document.createElement("p");caption.textContent=remain.length+" tiles remain · "+moves.slice(0,step).map(m=>m.pair).join(" → ");preview.appendChild(caption)}else preview.textContent="This older replay stores a summary only.";
       $("v14ReplayRun").value=String(ri);
     };
     openModal("Replay theatre 2.0","▶","<p>Step through recorded matching moves. Older runs remain available as summaries because they predate board snapshots.</p>",'<label for="v14ReplayRun">RECORDED RUN</label><select id="v14ReplayRun">'+runs.map((r,i)=>'<option value="'+i+'">'+(r.date||"Run "+(i+1))+" · "+(r.mode||"game")+" · "+(r.score||0)+" pts</option>").join("")+'</select><div class="v14-replay-panel"><div id="v14ReplayInfo"></div><div id="v14ReplayBoard"></div></div><button id="v14ReplayPrev">Previous</button><button id="v14ReplayNext">Next</button><label for="v14ReplaySpeed">PLAYBACK SPEED</label><select id="v14ReplaySpeed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><button id="v14ReplayPlay">Play sequence</button>');
@@ -1447,6 +1448,7 @@
   saveResume=function(){v14OldSaveResume();if(profile.resume){profile.resume.v14Mode=gameMode;profile.resume.v14SpeedRemaining=v14SpeedRemaining;saveProfile()}};
   const v14OldLoadResume=loadResume;
   loadResume=function(){const ok=v14OldLoadResume();if(ok&&profile.resume){gameMode=profile.resume.v14Mode||gameMode;v14SpeedRemaining=Number(profile.resume.v14SpeedRemaining)||0}return ok};
+  if(profile.v14EditorRows)layouts.v14custom={label:"CUSTOM GARDEN",rows:profile.v14EditorRows};
   if(profile.v14Weather)document.body.dataset.weather=profile.v14Weather;
   refreshV3();refreshV4();
 
