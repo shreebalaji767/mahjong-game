@@ -213,7 +213,7 @@ body[data-contrast="high"] .mode-card,body[data-contrast="high"] .feature-card,b
 @media(prefers-reduced-motion:reduce){.v7-clear-pulse{animation:none}}
 
 /* V8: restrained tile motion, daily calendar and mastery UI */
-.tile{animation:v8TileIn .22s ease-out both;animation-delay:var(--v8-delay,0ms);transform-origin:center}
+.tile{animation:v8TileIn var(--v9-motion-duration,.22s) ease-out both;animation-delay:var(--v8-delay,0ms);transform-origin:center}
 @keyframes v8TileIn{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 .v8-match-flash{animation:v8MatchFlash .34s ease-out}
 @keyframes v8MatchFlash{0%{filter:brightness(1)}35%{filter:brightness(1.3) drop-shadow(0 0 16px #f0d99e88)}100%{filter:brightness(1)}}
@@ -232,3 +232,16 @@ body[data-contrast="high"] .mode-card,body[data-contrast="high"] .feature-card,b
 #v8AuditButton{margin-top:10px}
 @media(prefers-reduced-motion:reduce){.tile,.v8-match-flash{animation:none!important}}
 @media(max-width:420px){.v8-calendar{gap:3px}.v8-day{min-height:54px;padding:4px 1px}.v8-day small{font-size:7px}}
+
+
+/* V9 Grandmaster systems */
+.v9-solver-card,.v9-medal,.v9-stats{margin:12px 0;padding:14px;border:1px solid #d8b87555;border-radius:9px;background:#d8b8750d;color:#dce5da}
+.v9-solver-card>strong,.v9-stats>strong{display:block;color:#f0d99e;font:700 10px Cinzel,serif;letter-spacing:.13em}
+.v9-solver-card p,.v9-medal p,.v9-stats p{font-size:11px;line-height:1.6}
+.v9-solver-card button{width:100%;margin-top:7px}
+.v9-medal{text-align:center;border-color:#e6ce8b99}
+.v9-medal>strong{font:700 15px Cinzel,serif;color:#f0d99e;letter-spacing:.12em}
+.v9-medal small{color:#aab9ae;font-size:9px}
+.v9-solver-highlight{position:relative!important;z-index:10!important;outline:3px solid #f0d99e!important;outline-offset:3px!important;filter:drop-shadow(0 0 13px #f0d99e)!important;transform:translateY(-3px)}
+#v9SolutionButton{border-color:#d8b87588;color:#f0d99e}
+@media(prefers-reduced-motion:reduce){.v9-solver-highlight{transform:none}}
