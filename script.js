@@ -1060,6 +1060,7 @@
     {id:"lotus",name:"Lotus bloom",rows:layouts.lotus.rows},
     {id:"crane",name:"Crane wings",rows:layouts.crane.rows}
   ];
+  const v13SavedPreset=v13Presets.find(p=>p.id===profile.v13CustomLayout);if(v13SavedPreset)layouts.custom={label:"CUSTOM · "+v13SavedPreset.name.toUpperCase(),rows:v13SavedPreset.rows.map(r=>r.slice())};
   function v13PuzzleLab(){
     const saved=profile.v13CustomLayout||"balanced";
     const opts=v13Presets.map(p=>'<option value="'+p.id+'" '+(saved===p.id?"selected":"")+'>'+p.name+'</option>').join("");
@@ -1108,7 +1109,7 @@
   win=function(){
     const modeAtWin=v13Mode;
     v13RewardWin();
-    if(modeAtWin==="dailyboss"){profile.v13BossDate=localDate();profile.coins=(profile.coins||0)+300;profile.xp=(profile.xp||0)+100;modalContent.insertAdjacentHTML("beforeend","<p><strong>Daily Dragon reward:</strong> +300 coins · +100 XP.</p>");saveProfile()}
+    if(modeAtWin==="dailyboss"){if(profile.v13BossDate!==localDate()){profile.v13BossDate=localDate();profile.coins=(profile.coins||0)+300;profile.xp=(profile.xp||0)+100;modalContent.insertAdjacentHTML("beforeend","<p><strong>Daily Dragon reward:</strong> +300 coins · +100 XP.</p>");saveProfile()}else{modalContent.insertAdjacentHTML("beforeend","<p>Today’s Dragon reward was already claimed. This clear earns no additional daily reward.</p>")}}
     if(modeAtWin==="tournament"){const week=weekKey(),old=profile.v13Tournament&&profile.v13Tournament.week===week?profile.v13Tournament.best||0:0;profile.v13Tournament={week,best:Math.max(old,score)};modalContent.insertAdjacentHTML("beforeend","<p><strong>Weekly personal best:</strong> "+profile.v13Tournament.best+" points.</p>");saveProfile()}
   };
   const v13OldChoose=choose;
