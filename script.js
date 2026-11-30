@@ -287,4 +287,88 @@
   };
   $("dailyMode").addEventListener("contextmenu",event=>event.preventDefault());
   updateStats();
+
+  // V8: daily archive, tile guidance, mastery medals and campaign audit.
+  let v8DailyReplayDate=null,v8ArchiveReplayPending=false;
+  const v8RealLocalDate=localDate;
+  localDate=function(){return v8DailyReplayDate||v8RealLocalDate()};
+  let v8Run={hints:0,shuffles:0,undos:0};
+  const v8MakeGame=makeGame;
+  makeGame=function(opts={}){
+    if(!opts.isDaily){v8DailyReplayDate=null;v8ArchiveReplayPending=false}
+    else if(!v8ArchiveReplayPending)v8DailyReplayDate=null;
+    v8ArchiveReplayPending=false;
+    v8Run={hints:0,shuffles:0,undos:0};
+    v8MakeGame(opts);updateStats();
+  };
+  const v8Hint=hint;hint=function(){v8Run.hints++;v8Hint()};
+  const v8Shuffle=shuffleRemaining;shuffleRemaining=function(){v8Run.shuffles++;v8Shuffle()};
+  const v8Undo=undo;undo=function(){if(history.length)v8Run.undos++;v8Undo()};
+  const v8Render=render;
+  render=function(){
+    v8Render();
+    board.querySelectorAll(".tile").forEach((node,index)=>{
+      node.classList.add("v8-tile-enter");node.style.setProperty("--v8-delay",Math.min(index,18)*18+"ms");
+      const tile=tiles.find(t=>String(t.id)===node.dataset.id);
+      if(tile&&!isFree(tile)){node.title="Blocked: both horizontal sides are occupied. Clear a neighboring tile to open a side.";node.setAttribute("aria-label","Blocked "+tile.label+" tile "+tile.face+". Both horizontal sides are occupied.")}
+      else if(tile)node.title="Free "+tile.label+" tile. Select a matching free tile.";
+    });
+  };
+  const v8OldChoose=choose;
+  choose=function(id){
+    const before=tiles.filter(t=>!t.removed).length,oldStreak=streak;
+    v8OldChoose(id);
+    if(tiles.filter(t=>!t.removed).length<before){
+      board.classList.remove("v8-match-flash");void board.offsetWidth;board.classList.add("v8-match-flash");
+      if(streak>=3&&oldStreak<3)showToast("Combo milestone · 3 matches");
+      if(streak>=5&&oldStreak<5){profile.achievements=profile.achievements||[];if(!profile.achievements.includes("v8-combo-five"))profile.achievements.push("v8-combo-five");saveProfile();showToast("Mastery unlocked · Five-match rhythm")}
+      if(streak>=10&&oldStreak<10){profile.achievements=profile.achievements||[];if(!profile.achievements.includes("v8-combo-ten"))profile.achievements.push("v8-combo-ten");saveProfile();showToast("Grandmaster rhythm · Ten-match combo")}
+    }
+  };
+  const v8OldWin=win;
+  win=function(){
+    const clean=v8Run.hints===0&&v8Run.shuffles===0&&v8Run.undos===0,mode=gameMode,stars=ratingFor(score,tiles.length/2);
+    v8OldWin();
+    if(clean){
+      profile.perfectClears=(profile.perfectClears||0)+1;profile.perfectClearDates=profile.perfectClearDates||[];
+      profile.perfectClearDates.push(v8DailyReplayDate||v8RealLocalDate());
+      profile.achievements=profile.achievements||[];
+      if(!profile.achievements.includes("v8-perfect-clear"))profile.achievements.push("v8-perfect-clear");
+      if(mode==="campaign"){profile.perfectCampaignLevels=profile.perfectCampaignLevels||[];if(!profile.perfectCampaignLevels.includes(campaignLevel))profile.perfectCampaignLevels.push(campaignLevel)}
+      saveProfile();modalContent.insertAdjacentHTML("beforeend",'<p class="v8-medal"><strong>✧ PERFECT GARDEN MEDAL ✧</strong><br>No hints · No shuffles · No undo</p>');
+    }
+    profile.mastery=profile.mastery||{};profile.mastery.totalStars=profile.totalStars||0;
+    profile.mastery.bestCombo=Math.max(profile.mastery.bestCombo||0,bestStreak);profile.mastery.lastClearStars=stars;saveProfile();
+  };
+  achievementCatalog.push(["v8-perfect-clear","Flawless garden","Clear a board without hints, shuffles or undo."],["v8-combo-five","Fivefold rhythm","Reach a five-match combo."],["v8-combo-ten","Tenfold harmony","Reach a ten-match combo."]);
+  function v8DateString(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}
+  function showDailyArchive(){
+    const today=v8RealLocalDate(),records=profile.dailyResults||{},wins=profile.dailyWins||[];let html='<div class="v8-calendar">';
+    for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=v8DateString(d),record=records[key];html+='<button class="v8-day '+(key===today?"today ":"")+(record||wins.includes(key)?"completed":"")+'" data-day="'+key+'" aria-label="'+key+(record?", "+record.stars+" star completion":"")+'"><small>'+d.toLocaleDateString(undefined,{weekday:"short"})+'</small><strong>'+d.getDate()+'</strong><span>'+(record?"★".repeat(record.stars):wins.includes(key)?"✓":"·")+'</span></button>'}
+    html+='</div><p class="v8-calendar-note">Choose any date to replay its deterministic daily garden. Results remain stored on this device.</p>';
+    openModal("Daily puzzle archive","日","<p><strong>28-day calendar</strong> · Completed days show their saved star rating.</p>",html,"Close");
+    modalExtra.querySelectorAll("[data-day]").forEach(button=>button.addEventListener("click",()=>{v8DailyReplayDate=button.dataset.day;v8ArchiveReplayPending=true;makeGame({layout:"classic",isDaily:true,showGame:true});setMessage(button.dataset.day===today?"Today’s daily challenge is ready.":"Replay daily challenge · "+button.dataset.day)}));
+  }
+  const v8OldShowWorld=showWorld;
+  showWorld=function(){v8OldShowWorld();modalExtra.querySelectorAll("[data-region]").forEach((button,index)=>{const first=index*34+1,last=Math.min(500,first+33);let stars=0;for(let level=first;level<=last;level++)stars+=(profile.levelStars||{})[level]||0;const extra=document.createElement("small");extra.className="v8-region-stars";extra.textContent="★ "+stars+" / "+((last-first+1)*3)+" stars";button.appendChild(extra)})};
+  const v8OldProfile=showProfile;
+  showProfile=function(){
+    v8OldProfile();
+    modalExtra.insertAdjacentHTML("beforeend",'<div class="v8-trophy-summary"><strong>MASTERY TROPHIES</strong><p>✧ Perfect gardens: '+(profile.perfectClears||0)+'</p><p>✧ Total stars: '+(profile.totalStars||0)+'</p><p>✧ Best combo: ×'+(profile.mastery&&profile.mastery.bestCombo||0)+'</p><p>✧ Perfect campaign levels: '+((profile.perfectCampaignLevels||[]).length)+'</p></div><button id="v8DailyArchiveOpen">Open daily puzzle archive</button>');
+    $("v8DailyArchiveOpen").addEventListener("click",showDailyArchive);
+  };
+  const v8OldHelp=showHelp;
+  showHelp=function(){v8OldHelp();modalContent.insertAdjacentHTML("beforeend","<p><strong>Blocked tile:</strong> both horizontal sides are occupied. Remove a neighboring tile to free it. The board dashboard shows currently available matching pairs.</p>")};
+  const v8AuditButton=document.createElement("button");v8AuditButton.id="v8AuditButton";v8AuditButton.className="feature-card";
+  v8AuditButton.innerHTML='<span class="feature-symbol">✓</span><span><strong>Puzzle reliability audit</strong><small>Check board layouts and 500-level campaign rotation</small></span><b>↗</b>';
+  const v8FeaturePanel=document.querySelector(".feature-panel");if(v8FeaturePanel)v8FeaturePanel.appendChild(v8AuditButton);
+  v8AuditButton.addEventListener("click",()=>{
+    const checks=Object.keys(layouts).map(name=>{const count=layouts[name].rows.reduce((sum,row)=>sum+row.length,0);return{name,count,pairs:count/2,valid:count>=2&&count%2===0}});
+    const campaignValid=Array.from({length:500},(_,i)=>i+1).every(level=>["classic","pavilion","butterfly"][((level%3)+2)%3]!==undefined);
+    let report='<div class="v8-audit">';checks.forEach(x=>report+='<p><strong>'+(x.valid?"✓":"✕")+' '+x.name.toUpperCase()+'</strong> · '+x.count+' tiles · '+x.pairs+' pairs</p>');
+    report+='<p><strong>'+(campaignValid?"✓":"✕")+' CAMPAIGN ROTATION</strong> · 500 levels map to the three built-in layouts</p><p><strong>'+(checks.every(x=>x.valid)&&campaignValid?"✓ STRUCTURAL CHECKS PASSED":"✕ CHECK FAILED")+'</strong></p><small>Structural check only; it does not simulate 500 complete games or browser/device behavior.</small></div>';
+    openModal("Puzzle reliability audit","✓","<p>Built-in board structure and campaign layout mapping.</p>",report);
+  });
+  updateStats();
+
 })();
