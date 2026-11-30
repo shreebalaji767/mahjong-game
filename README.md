@@ -105,3 +105,14 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Daily archive expanded to a 30-day replay calendar.
 - Animation speed can be adjusted in settings. Existing tile-size, responsive touch controls, accessibility options, backup/restore and offline play are retained.
 - Offline service-worker cache revision advanced to V9.
+
+
+## V11 Minimal play and daily mastery
+- The in-game menu brings resume, restart, settings, statistics and save-and-exit into one place. Pause stops the timer and offers a direct resume or game-menu path.
+- Mobile play uses a compact toolbar with the most-used actions visible and secondary actions under **More tools**.
+- Board-size controls adjust tile dimensions from 85% to 125% and remember the preference locally.
+- The daily puzzle archive now displays 90 days and supports deterministic replay of saved dates.
+- A daily streak shield can be claimed once per calendar month for 250 coins. If one daily day is missed, the shield preserves the streak on the next daily clear. It is local-only and cannot protect multiple missed days.
+- Statistics include a visual win-rate comparison across the four difficulty tiers.
+- Tile presentation and board framing have been refined for clearer selection, less visual clutter and reduced motion support.
+- Service-worker cache revision advanced to V11 for installed copies.
