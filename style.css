@@ -376,3 +376,40 @@ body.landing-view .minimal-hero .landing-secondary:hover{transform:none}
 @media(prefers-reduced-motion:reduce){
  .tile{transition:none!important}
 }
+
+
+/* V12 Deluxe: new palettes, campaign layouts, academy and accessibility */
+body[data-theme="dawn"]{--night:#2c211c;--deep:#49352b;--felt:#80634b;--felt-light:#a17b5c;--gold:#e7c99b;--gold-bright:#fff0d1;--ivory:#fff8ec;--muted:#e2cbb0;background:radial-gradient(ellipse at 50% 0%,#a27d5d,#49352b 58%,#211714)}
+body[data-theme="orchid"]{--night:#21152a;--deep:#392644;--felt:#593c68;--felt-light:#78518b;--gold:#d9b4df;--gold-bright:#f4dafa;--ivory:#fff3ff;--muted:#d2b9d9;background:radial-gradient(ellipse at 50% 0%,#77548b,#392644 58%,#1a1020)}
+body[data-theme="obsidian"]{--night:#090b10;--deep:#171a22;--felt:#242936;--felt-light:#343b4b;--gold:#aebbd0;--gold-bright:#e5efff;--ivory:#f3f6fb;--muted:#b2bdcc;background:radial-gradient(ellipse at 50% 0%,#343b4b,#171a22 58%,#08090d)}
+.v12-level-grid{max-height:48vh;overflow:auto;padding:4px;scrollbar-width:thin}
+.v12-region-grid{max-height:55vh;overflow:auto;scrollbar-width:thin}
+.v12-lesson{padding:15px;border:1px solid #d8b87544;border-radius:5px;background:#ffffff08}
+.v12-lesson-count{color:var(--gold-bright);font-size:9px;font-weight:800;letter-spacing:.18em}
+.v12-lesson h3{margin:12px 0 7px;color:var(--ivory);font:600 18px Cinzel,serif}
+.v12-lesson p{min-height:74px;color:#c3d0c5;font-size:12px;line-height:1.8}
+.v12-lesson-actions,.v12-replay-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.v12-lesson-actions button,.v12-replay-actions button{flex:1;min-height:38px;border:1px solid #d8b87566;border-radius:3px;background:#d8b87512;color:var(--gold-bright);cursor:pointer}
+.v12-lesson-actions button:disabled,.v12-replay-actions button:disabled{opacity:.35;cursor:not-allowed}
+.v12-replay-card{margin-top:12px;padding:13px;border:1px solid #d8b87544;background:#ffffff08;border-radius:4px}
+.v12-replay-card strong{color:var(--gold-bright);font-size:11px}
+.v12-replay-card p{min-height:46px;color:#cbd8cb;font-size:11px;line-height:1.7}
+.v12-analytics{margin-top:13px;padding:13px;border:1px solid #d8b87544;border-radius:5px;background:#ffffff07}
+.v12-analytics>strong{color:var(--gold-bright);font:700 9px Cinzel,serif;letter-spacing:.15em}
+.v12-analytics p{color:#aab9ae;font-size:10px;line-height:1.7}
+.v12-month-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff12;color:#d6e0d5;font-size:10px}
+.v12-month-row strong{color:var(--gold-bright)}
+.v12-boss-warning{color:#efb6a5;font-size:10px;font-weight:800;letter-spacing:.12em}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:3px solid var(--gold-bright)!important;outline-offset:3px!important;box-shadow:0 0 0 5px #0008}
+.tile:focus-visible{z-index:8;outline:3px solid #fff0b5!important;outline-offset:3px}
+.modal-content li,.modal-extra li{line-height:1.8}
+@media(max-width:600px){
+ .v12-lesson p{min-height:110px}
+ .v12-replay-actions button{min-width:calc(50% - 7px)}
+ .v12-level-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .v12-region-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ body{transition:none!important}
+ .tool-button,.icon-button,.tile{transition:none!important}
+}
