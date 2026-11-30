@@ -1193,6 +1193,8 @@
   // Theme and tile rendering polish: layered depth is CSS-only, not a WebGL 3D engine.
   document.body.dataset.v13="imperial";
   if(!profile.v13Welcome){profile.v13Welcome=true;saveProfile();showToast("Imperial Edition unlocked · 2,000 gardens and puzzle lab")}
+  const v13BaseMake=makeGame;
+  makeGame=function(opts={}){if(!opts.keepMode){v13Mode=opts.campaign?"campaign":opts.isDaily?"daily":"classic";v12BossActive=false;v13MismatchCount=0;v13HintUsed=false}v13BaseMake(opts)};
   refreshV3();refreshV4();
 
 })();
