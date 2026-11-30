@@ -1,6 +1,6 @@
 # Jade Dynasty — Mahjong Empire
 
-A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. V4 Mahjong Legends adds a 500-level world campaign, daily and weekly quests, rewards, endless and survival modes, local two-player duels, a personal hall of fame, twenty tile finishes, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
+A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. V4 Mahjong Legends adds a 1,000-level world campaign, daily and weekly quests, rewards, endless and survival modes, local two-player duels, a personal hall of fame, twenty-four tile finishes, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
 
 ## Play locally
 Open `index.html` in a modern browser. The landing page is the home menu; choose **Play Mahjong** or a game mode to enter a board. Click the Jade Dynasty logo to return to the landing page. **Pause / Play** freezes and resumes the timer, and **Exit game** saves the current board and returns to the menu. Refreshing the browser reloads the current screen instead of redirecting to the landing page.
@@ -17,7 +17,7 @@ Open `index.html` in a modern browser. The landing page is the home menu; choose
 - **Jade, Midnight and Rosewood** table finishes.
 - Sound effects, statistics, local save/resume, streaks, keyboard shortcuts and responsive touch-friendly controls.
 - **PWA install button:** use the Install app control when the browser offers installation; otherwise follow the browser's Add to Home Screen / Install app menu.
-- **500-level world campaign:** fifteen regions with unlockable gardens; every tenth garden awards a boss bonus.
+- **500-level world campaign:** thirty realms with unlockable gardens; every tenth garden awards a boss bonus.
 - **Player profile:** earn XP, increase your player level, track campaign progress, daily streaks and timed records.
 - **Achievements:** unlock milestones for wins, campaign progress, daily play, combos, scores and collecting tile sets.
 - **Tile atelier:** twenty collectible tile finishes unlock as XP grows.
