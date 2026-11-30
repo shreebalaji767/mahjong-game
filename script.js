@@ -268,7 +268,7 @@
     if(daily){
       const today=localDate();
       profile.dailyResults[today]={stars,score,elapsed,layout:currentLayout};
-      profile.dailyResultDates=Object.keys(profile.dailyResults).sort().slice(-90);profile.dailyResultDates.forEach(date=>{if(!profile.dailyResultDates.includes(date))delete profile.dailyResults[date]});
+      profile.dailyResultDates=Object.keys(profile.dailyResults).sort().slice(-90);Object.keys(profile.dailyResults).forEach(date=>{if(!profile.dailyResultDates.includes(date))delete profile.dailyResults[date]});
     }
     v7Win();
     modalContent.insertAdjacentHTML("beforeend",'<p class="v7-clear-reward"><strong>'+starGlyphs(stars)+' · '+stars+' star clear</strong><br>+'+reward+' coins · '+(campaignMode?"Garden "+levelAtClear+" rating saved":"Your personal rating saved")+'</p>');
