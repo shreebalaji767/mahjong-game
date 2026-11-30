@@ -169,3 +169,11 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Practice guidance is based on available local records and clearly distinguishes tracked data from information the save does not contain.
 - Updated the offline cache version so installed copies can fetch the V15 shell on their next service-worker update.
 - This remains a static, offline-capable, local-save game. No cloud leaderboard, online sync, or device-to-device profile transfer is implied.
+
+
+## V16 Traditional Mahjong
+- Added a separate four-seat Traditional Mahjong table alongside the existing Mahjong Solitaire modes.
+- Select Chinese Mahjong, Hong Kong Mahjong or Japanese Riichi before dealing. Three local AI seats play against the user.
+- Includes wall/deal, hand sorting, draw/discard turns, basic hand completion, discard claims (Ron/Pon/Chi), Riichi declaration and local score display.
+- This is a playable foundational implementation, not a full tournament-grade rules engine: complete scoring/fan/yaku coverage, kans, flowers and full seat/round progression remain future work. No online multiplayer or server is implied.
+- Offline cache advanced to V16 and includes the separate traditional game module.
