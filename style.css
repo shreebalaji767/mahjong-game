@@ -495,3 +495,7 @@ body[data-v13="imperial"] .tile:not(.blocked):hover{transform:translateY(-3px) r
 body[data-v13="imperial"] .tile.selected{animation:v14TileGlow 1.4s ease-in-out infinite alternate}
 @keyframes v14TileGlow{from{filter:drop-shadow(0 0 4px #f7d88e88) drop-shadow(0 5px 3px #0008)}to{filter:drop-shadow(0 0 12px #ffe5a9) drop-shadow(0 8px 4px #0009)}}
 @media(prefers-reduced-motion:reduce){body[data-v13="imperial"] .tile,body[data-v13="imperial"] .tile.selected{animation:none!important;transition:none!important}body[data-v13="imperial"] .tile:not(.blocked):hover{transform:none}}
+
+/* V15 · calm focus and clear mastery modal hierarchy */
+.v15-mastery-note{border-left:2px solid var(--gold);padding:8px 12px;background:#ffffff08}
+@media(prefers-reduced-motion:reduce){.v14-mode-grid,.v14-stat-bar span{animation:none!important;transition:none!important}}
