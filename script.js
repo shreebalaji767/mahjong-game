@@ -1269,6 +1269,14 @@
   if(profile.v13TileBack)document.body.dataset.tileback=profile.v13TileBack;
   if(profile.v13Frame)document.body.dataset.frame=profile.v13Frame;
   if(!profile.v13Welcome){profile.v13Welcome=true;saveProfile();showToast("Imperial Edition unlocked · 2,000 gardens and puzzle lab")}
+
+  if(profile.resume&&profile.resume.v13Mode){v13Mode=profile.resume.v13Mode;v13MismatchCount=Number(profile.resume.v13MismatchCount)||0;v13MoveLimit=Number(profile.resume.v13MoveLimit)||0;if(v13Mode==="nohint")$("powerButton").disabled=true}
+  const v13BaseSaveResume=saveResume;
+  saveResume=function(){v13BaseSaveResume();if(profile.resume){profile.resume.v13Mode=v13Mode;profile.resume.v13MismatchCount=v13MismatchCount;profile.resume.v13MoveLimit=v13MoveLimit;saveProfile()}};
+  const v13BaseLoadResume=loadResume;
+  loadResume=function(){const ok=v13BaseLoadResume();if(ok&&profile.resume){v13Mode=profile.resume.v13Mode||"classic";v13MismatchCount=Number(profile.resume.v13MismatchCount)||0;v13MoveLimit=Number(profile.resume.v13MoveLimit)||0;if(v13Mode==="nohint")$("powerButton").disabled=true}return ok};
+  const v13PersistChoose=choose;
+  choose=function(id){const wasSelected=!!selected;v13PersistChoose(id);if(wasSelected&&profile.resume){profile.resume.v13Mode=v13Mode;profile.resume.v13MismatchCount=v13MismatchCount;profile.resume.v13MoveLimit=v13MoveLimit;saveResume()}};
   const v13BaseMake=makeGame;
   makeGame=function(opts={}){if(!opts.keepMode){v13Mode=opts.campaign?"campaign":opts.isDaily?"daily":"classic";v12BossActive=false;v13MismatchCount=0;v13HintUsed=false}v13BaseMake(opts)};
   refreshV3();refreshV4();
