@@ -664,6 +664,7 @@
   const v11Board=document.querySelector("#board");
   if(v11Board){
     v11Board.style.setProperty("--tile-w","calc(clamp(34px, 6.1vw, 68px) * "+v11Zoom+")");
+    v11Board.style.setProperty("--tile-h","calc(clamp(34px, 6.1vw, 68px) * "+v11Zoom+" * 1.22)");
     const meta=document.querySelector(".board-meta");
     if(meta){
       const controls=document.createElement("div");controls.className="v11-board-zoom";controls.setAttribute("aria-label","Board size controls");
@@ -672,6 +673,7 @@
       function applyZoom(){
         v11Zoom=Math.max(.85,Math.min(1.25,Math.round(v11Zoom*100)/100));
         v11Board.style.setProperty("--tile-w","calc(clamp(34px, 6.1vw, 68px) * "+v11Zoom+")");
+        v11Board.style.setProperty("--tile-h","calc(clamp(34px, 6.1vw, 68px) * "+v11Zoom+" * 1.22)");
         $("v11ZoomValue").textContent=Math.round(v11Zoom*100)+"%";
         profile.boardZoom=v11Zoom;saveProfile();
       }
