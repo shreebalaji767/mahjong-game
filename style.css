@@ -257,3 +257,34 @@ body[data-contrast="high"] .mode-card,body[data-contrast="high"] .feature-card,b
 .v9-progress-track{height:5px;margin:-5px 0 10px;overflow:hidden;border-radius:8px;background:#ffffff16}
 .v9-progress-track span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#8da98e,#f0d99e)}
 .v9-unlock-note{display:block;margin:7px 0 12px;color:#9eb3a5;font-size:9px;line-height:1.5}
+
+
+/* Minimal landing page: only the brand, install control and play actions remain. */
+body.landing-view .topbar{max-width:760px;margin:0 auto 8px}
+body.landing-view .top-actions #soundButton,
+body.landing-view .top-actions #musicButton,
+body.landing-view .top-actions #statsButton,
+body.landing-view .top-actions #settingsButton,
+body.landing-view .top-actions #helpButton{display:none!important}
+body.landing-view .landing-screen{max-width:760px;margin:0 auto;padding-top:clamp(36px,9vh,100px)}
+body.landing-view .minimal-hero{max-width:100%;margin:0 auto;padding:28px 18px 30px;border:0;background:transparent;box-shadow:none}
+body.landing-view .minimal-hero .landing-seal{width:52px;height:52px;margin-bottom:22px;font-size:29px;box-shadow:none}
+body.landing-view .minimal-hero .eyebrow{margin-bottom:12px}
+body.landing-view .minimal-hero h1{margin:12px 0 10px;font-size:clamp(38px,6vw,58px)}
+body.landing-view .minimal-hero .landing-copy{font-size:12px}
+body.landing-view .minimal-hero .landing-actions{margin:26px 0 0}
+body.landing-view .minimal-hero .landing-primary,
+body.landing-view .minimal-hero .landing-secondary{min-width:150px}
+body.landing-view .last-played,
+body.landing-view .landing-install-row,
+body.landing-view .quick-panel,
+body.landing-view .explore-row,
+body.landing-view .landing-more,
+body.landing-view .footer{display:none!important}
+@media(max-width:560px){
+ body.landing-view .landing-screen{padding-top:clamp(52px,13vh,110px)}
+ body.landing-view .minimal-hero{padding:18px 8px}
+ body.landing-view .minimal-hero .landing-actions{flex-direction:column;max-width:240px;margin:25px auto 0}
+ body.landing-view .minimal-hero .landing-primary,
+ body.landing-view .minimal-hero .landing-secondary{width:100%}
+}
