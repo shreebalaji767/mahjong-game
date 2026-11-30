@@ -455,3 +455,7 @@ body[data-frame="bamboo"] .board-frame{box-shadow:inset 0 0 0 4px #294a32,inset 
 .v13-backup-row small{width:100%;color:var(--muted);font-size:9px}
 .v13-backup-row button{padding:8px 11px;border:1px solid #d8b87566;border-radius:3px;background:#d8b87512;color:var(--gold-bright);cursor:pointer}
 .v13-backup-row button:disabled{opacity:.4;cursor:not-allowed}
+
+@keyframes v13AmbientShift{0%{background-position:50% 0%,center}100%{background-position:50% 18%,center}}
+body[data-v13="imperial"]{background-size:120% 120%;animation:v13AmbientShift 28s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){body[data-v13="imperial"]{animation:none!important;background-size:cover}}
