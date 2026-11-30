@@ -1101,7 +1101,8 @@
     difficulty=mode==="nohint"||mode==="limited"?"grandmaster":"expert";
     v13MoveLimit=mode==="limited"?Math.max(24,Math.floor((positions().length/2)*1.5)):0;
     makeGame({layout:mode==="dailyboss"?"dragon":mode==="survival"? "tiger":"classic",keepMode:true});
-    if(mode==="nohint"){$("powerButton").disabled=true;setMessage("No-hint challenge · Hints and the solution guide are disabled for this run.")}
+    if(mode==="nohint")$("powerButton").disabled=true;
+    if(mode==="nohint")setMessage("No-hint challenge · Hints and the solution guide are disabled for this run.")
     if(mode==="limited")setMessage("Limited-move puzzle · Clear the board in "+v13MoveLimit+" matches.");
     if(mode==="survival")setMessage("Survival challenge · Three mismatches end the run.");
     if(mode==="dailyboss")setMessage("Daily boss garden · Dragon formation · One attempt per day is tracked locally.");
