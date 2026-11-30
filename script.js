@@ -47,7 +47,7 @@
   function openModal(title,emblem,html,extra="",action="Close"){modalEmblem.textContent=emblem;modalTitle.textContent=title;modalContent.innerHTML=html;modalExtra.innerHTML=extra;modalAction.textContent=action;modal.classList.remove("hidden")}
   function closeModal(){modal.classList.add("hidden");modalAction.onclick=null}
   function showHelp(){openModal("How to play","龍","<p>Match two identical free tiles to remove them from the garden.</p><ul><li>A tile is free when at least one horizontal side is open.</li><li>Choose two matching free tiles to clear a pair.</li><li>Clear every pair to complete the puzzle.</li></ul><p>Hint highlights a legal match, Undo restores your last match, and Shuffle creates a fresh solvable arrangement.</p><p><strong>Keyboard:</strong> H hint · S shuffle · N new game · M sound · Esc close dialog.</p>","","Let’s play")}
-  function showSettings(){const extra='<label for="layoutSelect">BOARD LAYOUT</label><select id="layoutSelect"><option value="classic">Classic garden · 24 pairs</option><option value="pavilion">Pavilion · 20 pairs</option><option value="butterfly">Butterfly · 20 pairs</option></select><label for="difficultySelect">DIFFICULTY / SCORE MULTIPLIER</label><select id="difficultySelect"><option value="easy">Relaxed · ×1.0</option><option value="standard">Standard · ×1.25</option><option value="expert">Expert · ×1.5</option></select><label for="themeSelect">TABLE FINISH</label><select id="themeSelect"><option value="jade">Jade & gold</option><option value="midnight">Midnight blue</option><option value="rose">Rosewood</option></select><button id="applySettings">Apply settings & start new garden</button><button id="resumeButton">Restore saved garden</button>';openModal("Game settings","⚙","<p>Choose your table, layout and scoring level. Your completed-game records stay on this device.</p>",extra);$("layoutSelect").value=currentLayout;$("difficultySelect").value=difficulty;$("themeSelect").value=document.body.dataset.theme||"jade";$("applySettings").addEventListener("click",()=>{currentLayout=$("layoutSelect").value;difficulty=$("difficultySelect").value;document.body.dataset.theme=$("themeSelect").value;makeGame({layout:currentLayout});});$("resumeButton").addEventListener("click",()=>{if(!loadResume())setMessage("No saved garden found yet.");closeModal()})}
+  function showSettings(){const extra='<label for="layoutSelect">BOARD LAYOUT</label><select id="layoutSelect"><option value="classic">Classic garden · 24 pairs</option><option value="pavilion">Pavilion · 20 pairs</option><option value="butterfly">Butterfly · 20 pairs</option></select><label for="difficultySelect">DIFFICULTY / SCORE MULTIPLIER</label><select id="difficultySelect"><option value="easy">Beginner · ×1.0</option><option value="standard">Expert · ×1.25</option><option value="expert">Master · ×1.5</option></select><label for="themeSelect">TABLE FINISH</label><select id="themeSelect"><option value="jade">Jade & gold</option><option value="midnight">Midnight blue</option><option value="rose">Rosewood</option></select><button id="applySettings">Apply settings & start new garden</button><button id="resumeButton">Restore saved garden</button>';openModal("Game settings","⚙","<p>Choose your table, layout and scoring level. Your completed-game records stay on this device.</p>",extra);$("layoutSelect").value=currentLayout;$("difficultySelect").value=difficulty;$("themeSelect").value=document.body.dataset.theme||"jade";$("applySettings").addEventListener("click",()=>{currentLayout=$("layoutSelect").value;difficulty=$("difficultySelect").value;document.body.dataset.theme=$("themeSelect").value;makeGame({layout:currentLayout});});$("resumeButton").addEventListener("click",()=>{if(!loadResume())setMessage("No saved garden found yet.");closeModal()})}
   function showStats(){const wins=profile.wins||0,avg=profile.totalScore&&wins?Math.round(profile.totalScore/wins):0,records=profile.records||[];openModal("Your journey","▤","<p><strong>"+wins+"</strong> puzzles cleared</p><p><strong>"+(profile.bestScore||0)+"</strong> best score · <strong>"+avg+"</strong> average score</p><p><strong>"+(profile.bestTime?formatTime(profile.bestTime):"—")+"</strong> fastest clear</p><p><strong>"+(profile.dailyWins||[]).length+"</strong> daily challenges completed · <strong>"+(profile.dailyStreak||0)+"</strong> daily streak</p><p><strong>"+(profile.level200||1)+"/500</strong> campaign progress · <strong>"+(profile.coins||0)+"</strong> coins</p><p><strong>"+records.length+"</strong> recorded runs · <strong>"+(profile.replays||[]).length+"</strong> saved replays</p>","<p>All statistics and records are stored on this device. Use Backup & Restore to transfer them.</p>")}
   function toggleSound(){soundOn=!soundOn;soundButton.classList.toggle("sound-on",soundOn);soundButton.setAttribute("aria-label",soundOn?"Mute sound":"Enable sound");setMessage(soundOn?"Soft game sounds enabled.":"Game sounds muted.");if(soundOn)playTone(520,.08)}
   $("undoButton").addEventListener("click",undo);hintButton.addEventListener("click",hint);shuffleButton.addEventListener("click",shuffleRemaining);$("musicButton").addEventListener("click",toggleMusic);
@@ -405,7 +405,7 @@
     active.forEach((t,i)=>{at.set(t.row+","+t.col,i);if(!groups.has(t.face))groups.set(t.face,[]);groups.get(t.face).push(i)});
     const left=active.map(t=>at.get(t.row+","+(t.col-1))),right=active.map(t=>at.get(t.row+","+(t.col+1)));
     const full=(1n<<BigInt(n))-1n,memo=new Set();let visited=0;
-    function free(i,mask){const l=left[i],r=right[i];return (l===undefined||l===undefined?true:(mask&(1n<<BigInt(l)))===0n)||(r===undefined||(mask&(1n<<BigInt(r)))===0n)}
+    function free(i,mask){const l=left[i],r=right[i];return (l===undefined||(mask&(1n<<BigInt(l)))===0n)||(r===undefined||(mask&(1n<<BigInt(r)))===0n)}
     function walk(mask){
       if(mask===0n)return [];
       if(++visited>45000)return null;
@@ -475,7 +475,7 @@
     v9OldWin();
     modalContent.insertAdjacentHTML("beforeend",'<div class="v9-medal"><strong>✦ '+medal+' MEDAL ✦</strong><p>'+v9DifficultyNames[modeDifficulty]+' · ×'+v9DifficultyMultipliers[modeDifficulty]+'</p><small>'+(clean?"Clean run · no hints, shuffles or undo":"Run recorded · medal tier based on your star rating")+'</small></div>');
     if(v9WeeklyMode){
-      const week=weekKey(),target=Math.max(1000,Math.round((profile.bestScore||1500)*1.1));
+      const week=weekKey(),target=v9WeeklyTarget(week);
       profile.v9WeeklyResults=profile.v9WeeklyResults||{};
       const prior=profile.v9WeeklyResults[week]||0;
       profile.v9WeeklyResults[week]=Math.max(prior,beforeScore);
@@ -491,14 +491,15 @@
     const medals=profile.v9Medals||{};
     modalExtra.insertAdjacentHTML("beforeend",'<div class="v9-stats"><strong>DIFFICULTY RECORDS</strong>'+rows+'<strong>MEDAL COLLECTION</strong><p>Platinum '+(medals.PLATINUM||0)+' · Gold '+(medals.GOLD||0)+' · Silver '+(medals.SILVER||0)+' · Bronze '+(medals.BRONZE||0)+'</p><p>Grandmaster perfect campaign trophies: '+((profile.grandmasterCampaignTrophies||[]).length)+'</p></div>');
   };
+  function v9WeeklyTarget(week){profile.v9WeeklyTargets=profile.v9WeeklyTargets||{};if(!profile.v9WeeklyTargets[week])profile.v9WeeklyTargets[week]=Math.max(1000,Math.round((profile.bestScore||1500)*1.1));return profile.v9WeeklyTargets[week]}
   function v9StartWeekly(){
-    const target=Math.max(1000,Math.round((profile.bestScore||1500)*1.1)),week=weekKey(),best=(profile.v9WeeklyResults||{})[week]||0;
+    const week=weekKey(),target=v9WeeklyTarget(week),best=(profile.v9WeeklyResults||{})[week]||0;
     difficulty="grandmaster";makeGame({layout:"classic",weekly:true,difficulty:"grandmaster"});
     setMessage("Weekly personal challenge · Grandmaster · Beat "+target+" points. Current weekly best: "+best+".");
     showToast("Weekly challenge started · Local personal-best target "+target);
   }
   function v9WeeklyCard(){
-    const target=Math.max(1000,Math.round((profile.bestScore||1500)*1.1)),week=weekKey(),best=(profile.v9WeeklyResults||{})[week]||0;
+    const week=weekKey(),target=v9WeeklyTarget(week),best=(profile.v9WeeklyResults||{})[week]||0;
     const card=document.createElement("button");card.id="v9WeeklyChallenge";card.className="feature-card";
     card.innerHTML='<span class="feature-symbol">♛</span><span><strong>Weekly Grandmaster challenge</strong><small>Beat '+target+' points · This week: '+best+'</small></span><b>↗</b>';
     const panel=document.querySelector(".feature-panel");if(panel)panel.appendChild(card);card.addEventListener("click",v9StartWeekly);
@@ -518,7 +519,7 @@
   v9SolutionButton.id="v9SolutionButton";v9SolutionButton.className="tool-button";v9SolutionButton.type="button";v9SolutionButton.textContent="⌘ Solve guide";v9SolutionButton.addEventListener("click",v9ShowSolution);
   const v9Toolbar=document.querySelector(".toolbar-actions");if(v9Toolbar)v9Toolbar.insertBefore(v9SolutionButton,v9Toolbar.querySelector("#hintButton"));
   v9WeeklyCard();
-  const v9ArchiveCard=$("v8DailyArchiveCard");if(v9ArchiveCard){v9ArchiveCard.querySelector("small").textContent="Review results and replay the last 30 days";v9ArchiveCard.removeEventListener("click",showDailyArchive);v9ArchiveCard.addEventListener("click",v9ThirtyDayArchive)}
+  const v9ArchiveCardOld=$("v8DailyArchiveCard");if(v9ArchiveCardOld){const v9ArchiveCard=v9ArchiveCardOld.cloneNode(true);v9ArchiveCardOld.replaceWith(v9ArchiveCard);v9ArchiveCard.querySelector("small").textContent="Review results and replay the last 30 days";v9ArchiveCard.addEventListener("click",v9ThirtyDayArchive)}
   updateStats();
 
 })();
