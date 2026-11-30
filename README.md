@@ -144,7 +144,7 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Imperial Vault adds 30 unlockable tile finishes, alongside the existing collection.
 - Tile Encyclopedia describes the tile families; Replay Analysis summarizes recorded completed moves. Replays do not contain rejected selections, so they cannot identify every mistake or calculate a true optimal-vs-played comparison.
 - Three local player profile slots, plus a rotating three-generation local integrity snapshot with checksum verification and a restore manager. Version 9 JSON backups can include the profile slots. These are browser-local safety features, not cloud backup.
-- Environment Studio adds seasonal palettes, table textures, tile-edge finishes and board-frame choices. Accessibility 2.0 adds tile-family symbol assistance, stronger focus outlines and plain-language labels; existing high contrast, reduced motion, tile zoom and keyboard support remain.
+- Environment Studio adds seasonal palettes, subtle ambient background motion, table textures, tile-edge finishes and board-frame choices; reduced-motion preferences disable the ambient animation. Accessibility 2.0 adds tile-family symbol assistance, stronger focus outlines and plain-language labels; existing high contrast, reduced motion, tile zoom and keyboard support remain.
 - Board depth and shadow refinements are CSS presentation effects, not a WebGL/3D rendering engine.
 - Service-worker cache revision advanced to V13. The installable app remains static and offline-first.
 - No server, cloud sync, global leaderboard or online multiplayer has been added. All profile data remains on the device.
