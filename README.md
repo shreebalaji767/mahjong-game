@@ -94,3 +94,13 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Blocked tiles explain why they cannot currently be selected; tile entry and match feedback respect reduced-motion preferences.
 - Built-in reliability audit checks the three shipped layouts and the 500-level campaign's layout rotation. This is a structural audit, not a simulation of every complete game.
 - Offline service-worker cache revision advanced to V8.
+
+## V9 Grandmaster Edition
+- Four scoring tiers: Beginner, Expert, Master and Grandmaster (×2.0). Each tier keeps separate local wins, best score, average score and fastest clear.
+- Live solution guide searches the current remaining tile arrangement with a bounded backtracking solver and highlights a legal next pair. It explains why each highlighted tile is free; it never auto-plays.
+- Existing constructive board generation still assigns faces from a legal pair-removal sequence, and the existing no-move recovery remains available if a position has no legal match.
+- Bronze, Silver, Gold and Platinum medals are recorded, with Platinum requiring a three-star clean clear without hints, shuffles or undo. Grandmaster perfect campaign clears receive separate trophies.
+- Weekly Grandmaster challenge sets a target above the player's personal best and records the best result locally. It is a solo personal challenge, not an online tournament or leaderboard.
+- Daily archive expanded to a 30-day replay calendar.
+- Animation speed can be adjusted in settings. Existing tile-size, responsive touch controls, accessibility options, backup/restore and offline play are retained.
+- Offline service-worker cache revision advanced to V9.
