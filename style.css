@@ -314,3 +314,65 @@ body.landing-view .minimal-hero .landing-secondary:hover{transform:none}
  body.landing-view .minimal-hero{padding:18px 4px}
  body.landing-view .minimal-hero .landing-actions{margin-top:24px}
 }
+
+
+/* V11: clean, compact play surface and mobile-first controls */
+.game-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.game-nav #gameModeLabel{font:600 10px Cinzel,serif;letter-spacing:.18em;color:var(--gold-bright)}
+.game-nav .tool-button{min-height:38px}
+.v11-more-tools{display:none}
+.v11-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.v11-menu-grid button{min-height:42px;padding:10px;border:1px solid #d8b87555;border-radius:3px;background:#ffffff08;color:#f2e8ce;font:700 10px Manrope,sans-serif;cursor:pointer}
+.v11-menu-grid button:hover{border-color:var(--gold);background:#d8b87518}
+.v11-menu-grid .v11-menu-exit{grid-column:1/-1;color:#e5b5a9;border-color:#a56b5b66}
+.v11-board-zoom{display:flex;align-items:center;gap:5px;margin-left:auto}
+.v11-board-zoom button{width:27px;height:25px;border:1px solid #d8b87555;border-radius:3px;background:#ffffff08;color:var(--gold-bright);cursor:pointer}
+.v11-board-zoom span{min-width:34px;text-align:center;color:#a7b9a9;font-size:8px;font-variant-numeric:tabular-nums}
+.v11-shield,.v11-analytics{margin-top:12px;padding:12px;border:1px solid #d8b87544;background:#ffffff07;border-radius:5px;color:#dce5da}
+.v11-shield>strong,.v11-analytics>strong{color:var(--gold-bright);font:700 9px Cinzel,serif;letter-spacing:.14em}
+.v11-shield p,.v11-analytics p{font-size:10px;line-height:1.6;color:#aab9ae}
+.v11-shield button{width:100%;min-height:38px;border:1px solid #d8b87566;background:#d8b87518;color:#f0d99e;cursor:pointer}
+.v11-shield button:disabled{opacity:.45;cursor:not-allowed}
+.v11-stat-row{display:grid;grid-template-columns:82px 1fr 38px;gap:8px;align-items:center;margin:11px 0;color:#cbd8cb;font-size:9px}
+.v11-stat-row strong{text-align:right;color:var(--gold-bright);font-variant-numeric:tabular-nums}
+.v11-stat-track{height:6px;overflow:hidden;border-radius:8px;background:#ffffff16}
+.v11-stat-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#8da98e,#f0d99e)}
+.v11-calendar{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.v11-calendar .v8-day{min-height:49px;padding:4px 1px;border-radius:4px}
+.v11-calendar .v8-day small{font-size:7px}
+.v11-calendar .v8-day strong{font-size:12px}
+.v11-calendar .v8-day span{font-size:8px}
+
+/* Reduce visual noise while preserving clear tile affordances and contrast. */
+.tile{filter:drop-shadow(0 3px 2px #00150f77);transition:transform .16s ease,filter .16s ease}
+.tile:before{right:-2px;bottom:-3px;left:2px;top:3px;box-shadow:0 2px 0 #392817,0 3px 0 #251d12}
+.tile:after{display:none}
+.tile-face{border-radius:5px;box-shadow:inset 0 0 0 1px #ffffff88,0 1px 1px #00150f22}
+.tile-face:before{inset:3px;border-radius:3px}
+.tile:hover:not(:disabled){transform:translateY(-3px);filter:drop-shadow(0 6px 3px #00150faa)}
+.tile.selected{transform:translateY(-5px);filter:drop-shadow(0 0 7px #f5d58a) drop-shadow(0 6px 3px #00150f)}
+.board-frame{box-shadow:inset 0 0 0 4px #092b25,inset 0 0 0 5px #d8b87528,0 10px 22px #0005}
+.board-frame:before{inset:8px}
+.game-panel{box-shadow:0 18px 50px #0006,inset 0 1px #ffffff0c}
+@media(max-width:700px){
+ .game-nav{margin:8px 0}
+ .game-nav #gameModeLabel{font-size:8px;letter-spacing:.1em}
+ .v11-more-tools{display:inline-flex;align-items:center;justify-content:center;min-height:38px}
+ .toolbar-actions.v11-tools-collapsed #undoButton,
+ .toolbar-actions.v11-tools-collapsed #shuffleButton,
+ .toolbar-actions.v11-tools-collapsed #powerButton,
+ .toolbar-actions.v11-tools-collapsed #v9SolutionButton{display:none!important}
+ .toolbar-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .v11-board-zoom{width:100%;justify-content:flex-end;margin:4px 0 0}
+ .board-frame{padding-inline:7px}
+ .board{touch-action:pan-x pan-y}
+}
+@media(max-width:420px){
+ .v11-menu-grid{grid-template-columns:1fr 1fr}
+ .v11-stat-row{grid-template-columns:70px 1fr 34px;gap:6px}
+ .v11-calendar{gap:2px}
+ .v11-calendar .v8-day{min-height:43px}
+}
+@media(prefers-reduced-motion:reduce){
+ .tile{transition:none!important}
+}
