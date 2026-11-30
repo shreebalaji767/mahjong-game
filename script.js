@@ -884,7 +884,7 @@
   v12BossButton.addEventListener("click",v12StartBoss);
   const v12OldMake=makeGame;
   makeGame=function(opts={}){
-    if(!opts.keepMode&&opts.campaign!==true&&gameMode!=="boss")v12BossActive=false;
+    if(!opts.keepMode)v12BossActive=false;
     if(opts.keepMode&&gameMode==="boss")v12BossActive=true;
     v12OldMake(opts);
   };
