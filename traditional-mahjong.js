@@ -40,7 +40,25 @@ function deal(rule){let wall=shuffle(faces.flatMap(t=>[t,t,t,t])),players=Array.
 function render(){if(!g)return;$("tmRuleName").textContent=({chinese:"Chinese Mahjong",hk:"Hong Kong Mahjong",riichi:"Japanese Riichi"})[g.rule];$("tmWall").textContent=g.wall.length+" tiles";$("tmTurn").textContent=names[g.turn]+(g.turn===0?" · your turn":" · AI turn");$("tmScores").innerHTML=g.players.map((p,i)=>"<span><b>"+names[i]+"</b> "+p.score.toLocaleString()+(p.riichi?" · Riichi":"")+"</span>").join("");$("tmHand").innerHTML=g.players[0].hand.map((t,i)=>'<button class="tm-tile" data-i="'+i+'" aria-label="'+label(t)+'">'+face(t)+'</button>').join("");$("tmHand").querySelectorAll("button").forEach(b=>b.onclick=()=>discard(+b.dataset.i));$("tmDiscards").innerHTML=g.players.map((p,i)=>'<div class="tm-river"><b>'+names[i]+'</b><div>'+p.river.map(t=>'<span>'+face(t)+'</span>').join("")+'</div></div>').join("");$("tmMelds").textContent=g.players[0].melds.map(m=>m.map(face).join(" ")).join(" · ")||"None";$("tmDraw").disabled=g.turn!==0||g.phase!=="draw";$("tmRiichi").disabled=g.rule!=="riichi"||g.turn!==0||g.players[0].riichi||g.players[0].melds.length>0||!(g.players[0].hand.length===14&&g.players[0].hand.some((_,i)=>tenpai(g.players[0].hand.filter((_,j)=>j!==i))));$("tmTsumo").disabled=g.turn!==0||!win(g.players[0].hand,g.players[0].melds.length)||(g.rule==="riichi"&&!hasYaku(g.players[0].hand,g.players[0],g.players[0].melds.length))}
 function discard(i){if(!g||g.finished||g.turn!==0||g.phase!=="discard")return;let p=g.players[0],t=p.hand.splice(i,1)[0];p.river.push(t);if(g.riichiPending){if(tenpai(p.hand,p.melds.length)){p.riichi=true;p.score-=1000;g.sticks++;note("You declared Riichi and placed 1,000 points.");}else{say("That discard does not leave a tenpai hand; Riichi was not declared.");}g.riichiPending=false}g.last={tile:t,from:0};g.phase="draw";note("You discarded "+label(t)+".");render();afterDiscard()}
 function afterDiscard(){if(g.finished)return;let d=g.last;for(let step=1;step<=3;step++){let idx=(d.from+step)%4;if(win([...g.players[idx].hand,d.tile],g.players[idx].melds.length)&&(g.rule!=="riichi"||hasYaku([...g.players[idx].hand,d.tile],g.players[idx],g.players[idx].melds.length))){finish(names[idx]+" wins by discard!",idx);return}}
- if(d.from!==0){let h=g.players[0].hand,t=d.tile,pon=count(h,t)>=2,chi=d.from===3&&suits.includes(t[0])&&[+t[1]-2,+t[1]-1,+t[1]+1,+t[1]+2].some(n=>n>=1&&n<=9&&h.includes(t[0]+n));if(pon||chi){$("tmClaim").classList.remove("hidden");$("tmPon").disabled=!pon;$("tmChi").disabled=!chi;$("tmRon").disabled=!(win([...h,t],p.melds.length)&&(g.rule!=="riichi"||hasYaku([...h,t],p,p.melds.length)));$("tmClaimText").textContent="Claim "+label(t)+"?";return}}
+ if(d.from!==0){
+  const p=g.players[0],h=p.hand,t=d.tile,pon=count(h,t)>=2;
+  const chi=d.from===3&&suits.includes(t[0])&&[[+t[1]-2,+t[1]-1],[+t[1]-1,+t[1]+1],[+t[1]+1,+t[1]+2]].some(a=>a.every(n=>n>=1&&n<=9&&h.includes(t[0]+n)));
+  const ron=win([...h,t],p.melds.length)&&(g.rule!=="riichi"||hasYaku([...h,t],p,p.melds.length));
+  if(pon||chi||ron){$("tmClaim").classList.remove("hidden");$("tmPon").disabled=!pon;$("tmChi").disabled=!chi;$("tmRon").disabled=!ron;$("tmClaimText").textContent="Claim "+label(t)+"?";return}
+ }
+ for(let step=1;step<=3;step++){
+  const idx=(d.from+step)%4;if(idx===0)continue;
+  const p=g.players[idx],t=d.tile,pon=count(p.hand,t)>=2;
+  let sequence=null;
+  if(step===1&&suits.includes(t[0])){const n=+t[1],s=t[0];sequence=[[n-2,n-1],[n-1,n+1],[n+1,n+2]].find(a=>a.every(x=>x>0&&x<10&&p.hand.includes(s+x)))||null}
+  if(pon||sequence){
+   if(pon){p.hand.splice(p.hand.indexOf(t),1);p.hand.splice(p.hand.indexOf(t),1);p.melds.push([t,t,t])}
+   else{sequence.forEach(x=>p.hand.splice(p.hand.indexOf(t[0]+x),1));p.melds.push([t[0]+sequence[0],t,t[0]+sequence[1]].sort((a,b)=>faces.indexOf(a)-faces.indexOf(b)))}
+   g.turn=idx;g.phase="discard";g.last=null;note(names[idx]+" claimed "+(pon?"Pon":"Chi")+" on "+label(t)+".");
+   setTimeout(()=>{if(!g||g.finished)return;const q=g.players[idx],pick=aiDiscardIndex(q.hand),tile=q.hand.splice(pick,1)[0];q.river.push(tile);g.last={tile,from:idx};g.phase="draw";note(names[idx]+" discarded "+label(tile)+".");render();setTimeout(afterDiscard,220)},250);
+   return
+  }
+ }
  next()}
 function next(){if(!g.wall.length){finish("Draw — the wall is empty.",-1);return}g.turn=(g.last.from+1)%4;g.last=null;g.phase="draw";if(g.turn===0){draw(0);return}setTimeout(()=>draw(g.turn),350)}
 function draw(i){if(!g||g.finished)return;if(!g.wall.length){finish("Draw — the wall is empty.",-1);return}let p=g.players[i];p.hand.push(g.wall.pop());sort(p.hand);g.turn=i;g.phase="discard";if(i===0){render();say("Drawn. Choose a tile to discard.");return}if(win(p.hand,p.melds.length)&&(g.rule!=="riichi"||hasYaku(p.hand,p,p.melds.length))){finish(names[i]+" wins by self-draw!",i);return}let pick=aiDiscardIndex(p.hand);let t=p.hand.splice(pick,1)[0];p.river.push(t);g.last={tile:t,from:i};g.phase="draw";note(names[i]+" discarded "+label(t)+".");render();setTimeout(afterDiscard,220)}
