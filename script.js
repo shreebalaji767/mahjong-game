@@ -600,4 +600,146 @@
   };
   v9PlusApplyFrame();refreshV3();
 
+
+  // V11: compact controls, safe pause/menu flow, daily centre and performance view.
+  function v11ResumeGame(){
+    paused=false;
+    if(started&&!timer)startTimer();
+    const pause=$("pauseButton");if(pause)pause.innerHTML="<span>Ⅱ</span> Pause";
+    showGameScreen(false);closeModal();setMessage("Game resumed.");
+  }
+  function v11OpenGameMenu(){
+    if(timer){clearInterval(timer);timer=null}
+    if(started)paused=true;
+    saveResume();
+    const extra='<div class="v11-menu-grid"><button id="v11MenuResume">Resume game</button><button id="v11MenuRestart">Restart garden</button><button id="v11MenuSettings">Settings</button><button id="v11MenuStats">Statistics</button><button id="v11MenuExit" class="v11-menu-exit">Save & exit</button></div>';
+    openModal("Game menu","⌂","<p>Your current garden is safely saved on this device.</p>",extra,"Resume");
+    modalAction.onclick=v11ResumeGame;
+    $("v11MenuResume").onclick=v11ResumeGame;
+    $("v11MenuRestart").onclick=()=>{
+      openModal("Restart this garden?","↻","<p>Your current board will be replaced. Your completed records will stay safe.</p>","","Restart");
+      modalAction.onclick=()=>{paused=false;makeGame({layout:currentLayout});showGameScreen(false);closeModal()};
+    };
+    $("v11MenuSettings").onclick=()=>{showSettings()};
+    $("v11MenuStats").onclick=()=>{showStats()};
+    $("v11MenuExit").onclick=()=>{exitToMenu()};
+  }
+  function v11Pause(){
+    if(paused){v11ResumeGame();return}
+    if(timer){clearInterval(timer);timer=null}
+    paused=true;saveResume();
+    const extra='<div class="v11-menu-grid"><button id="v11PauseResume">Resume</button><button id="v11PauseMenu">Game menu</button></div>';
+    openModal("Paused","Ⅱ","<p>Your timer is stopped and your progress is saved.</p>",extra,"Resume");
+    modalAction.onclick=v11ResumeGame;
+    $("v11PauseResume").onclick=v11ResumeGame;
+    $("v11PauseMenu").onclick=v11OpenGameMenu;
+    const pause=$("pauseButton");if(pause)pause.innerHTML="<span>▶</span> Play";
+  }
+  function v11ReplaceButton(id,handler){
+    const old=$(id);if(!old||!old.parentNode)return null;
+    const fresh=old.cloneNode(true);old.parentNode.replaceChild(fresh,old);fresh.addEventListener("click",handler);return fresh;
+  }
+  v11ReplaceButton("gameMenuButton",v11OpenGameMenu);
+  v11ReplaceButton("pauseButton",v11Pause);
+  const v11Exit=v11ReplaceButton("exitGameButton",v11OpenGameMenu);
+  if(v11Exit)v11Exit.hidden=true;
+
+  // A compact mobile toolbar keeps the three most-used actions visible.
+  const v11Toolbar=document.querySelector(".toolbar-actions");
+  if(v11Toolbar){
+    const toggle=document.createElement("button");
+    toggle.type="button";toggle.id="v11MoreTools";toggle.className="tool-button v11-more-tools";
+    toggle.textContent="More tools";toggle.setAttribute("aria-expanded","false");
+    v11Toolbar.parentNode.insertBefore(toggle,v11Toolbar);
+    v11Toolbar.classList.add("v11-tools-collapsed");
+    toggle.addEventListener("click",()=>{
+      const collapsed=v11Toolbar.classList.toggle("v11-tools-collapsed");
+      toggle.textContent=collapsed?"More tools":"Fewer tools";
+      toggle.setAttribute("aria-expanded",String(!collapsed));
+    });
+  }
+
+  // Board zoom is stored locally and changes tile sizing without scaling the board.
+  let v11Zoom=Math.max(.85,Math.min(1.25,Number(profile.boardZoom)||1));
+  const v11Board=document.querySelector("#board");
+  if(v11Board){
+    v11Board.style.setProperty("--tile-w","calc(clamp(34px, 6.1vw, 68px) * "+v11Zoom+")");
+    const meta=document.querySelector(".board-meta");
+    if(meta){
+      const controls=document.createElement("div");controls.className="v11-board-zoom";controls.setAttribute("aria-label","Board size controls");
+      controls.innerHTML='<button type="button" id="v11ZoomOut" aria-label="Smaller tiles">−</button><span id="v11ZoomValue">'+Math.round(v11Zoom*100)+'%</span><button type="button" id="v11ZoomIn" aria-label="Larger tiles">＋</button>';
+      meta.appendChild(controls);
+      function applyZoom(){
+        v11Zoom=Math.max(.85,Math.min(1.25,Math.round(v11Zoom*100)/100));
+        v11Board.style.setProperty("--tile-w","calc(clamp(34px, 6.1vw, 68px) * "+v11Zoom+")");
+        $("v11ZoomValue").textContent=Math.round(v11Zoom*100)+"%";
+        profile.boardZoom=v11Zoom;saveProfile();
+      }
+      $("v11ZoomOut").onclick=()=>{v11Zoom-=.1;applyZoom()};
+      $("v11ZoomIn").onclick=()=>{v11Zoom+=.1;applyZoom()};
+    }
+  }
+
+  // Ninety-day deterministic daily archive plus an optional monthly streak shield.
+  function v11OpenDailyCenter(){
+    const today=v8RealLocalDate(),records=profile.dailyResults||{},wins=profile.dailyWins||[];
+    let html='<div class="v8-calendar v11-calendar">';
+    for(let i=89;i>=0;i--){
+      const d=new Date();d.setDate(d.getDate()-i);const key=v8DateString(d),record=records[key];
+      html+='<button class="v8-day '+(key===today?"today ":"")+(record||wins.includes(key)?"completed":"")+'" data-day="'+key+'" aria-label="'+key+(record?", "+record.stars+" star completion":"")+'"><small>'+d.toLocaleDateString(undefined,{weekday:"short"})+'</small><strong>'+d.getDate()+'</strong><span>'+(record?"★".repeat(record.stars):wins.includes(key)?"✓":"·")+'</span></button>';
+    }
+    html+='</div><p class="v8-calendar-note">Choose a date to replay its seeded puzzle. Results and streaks stay on this device.</p>';
+    const month=today.slice(0,7),available=!!profile.dailyShieldAvailable,claimed=profile.dailyShieldMonth===month;
+    const shieldText=available?"Streak shield ready · protects one missed day":claimed?"Monthly shield already claimed":"Claim one streak shield · 250 coins";
+    const extra='<div class="v11-shield"><strong>DAILY STREAK SHIELD</strong><p id="v11ShieldStatus">'+shieldText+'</p><button id="v11ShieldClaim" '+(available||claimed||((profile.coins||0)<250)?'disabled':'')+'>'+(available?"Shield ready":claimed?"Claimed this month":"Claim for 250 coins")+'</button></div>';
+    openModal("Daily puzzle archive","日","<p><strong>90-day history</strong> · Completed dates show their saved stars.</p>",html+extra,"Close");
+    modalExtra.querySelectorAll("[data-day]").forEach(button=>button.addEventListener("click",()=>{
+      v8DailyReplayDate=button.dataset.day;v8ArchiveReplayPending=true;
+      makeGame({layout:"classic",isDaily:true,showGame:true});
+      setMessage(button.dataset.day===today?"Today’s daily challenge is ready.":"Daily replay · "+button.dataset.day);
+    }));
+    const claim=$("v11ShieldClaim");
+    if(claim)claim.onclick=()=>{
+      if(profile.dailyShieldAvailable||profile.dailyShieldMonth===month||(profile.coins||0)<250)return;
+      profile.coins-=250;profile.dailyShieldAvailable=true;profile.dailyShieldMonth=month;saveProfile();
+      claim.disabled=true;claim.textContent="Shield ready";$("v11ShieldStatus").textContent="Shield ready · protects one missed day";
+      showToast("Daily streak shield added");
+    };
+  }
+  const v11ArchiveOld=$("v8DailyArchiveCard");
+  if(v11ArchiveOld){
+    const card=v11ArchiveOld.cloneNode(true);v11ArchiveOld.replaceWith(card);
+    const small=card.querySelector("small");if(small)small.textContent="Review and replay the last 90 days · streak shield";
+    card.addEventListener("click",v11OpenDailyCenter);
+  }
+  const v11WinOld=win;
+  win=function(){
+    if(daily&&!v8DailyReplayDate&&profile.dailyShieldAvailable){
+      const today=v8RealLocalDate(),last=profile.dailyLast;
+      const d=new Date(today+"T12:00:00"),yesterday=new Date(d);yesterday.setDate(yesterday.getDate()-1);
+      const dayBefore=new Date(d);dayBefore.setDate(dayBefore.getDate()-2);
+      if(last===v8DateString(dayBefore)){
+        profile.dailyLast=v8DateString(yesterday);profile.dailyShieldAvailable=false;
+        profile.dailyShieldUsed=(profile.dailyShieldUsed||0)+1;
+      }
+    }
+    v11WinOld();
+  };
+
+  // Performance summary visualizes existing per-difficulty records without external services.
+  const v11StatsOld=showStats;
+  showStats=function(){
+    v11StatsOld();
+    const rows=[["easy","Beginner"],["standard","Expert"],["expert","Master"],["grandmaster","Grandmaster"]];
+    const records=profile.difficultyRecords||{};
+    const chart=rows.map(([key,label])=>{
+      const r=records[key]||{},attempts=r.attempts||0,wins=r.wins||0,rate=attempts?Math.round(wins/attempts*100):0;
+      return '<div class="v11-stat-row"><span>'+label+'</span><div class="v11-stat-track"><i style="width:'+rate+'%"></i></div><strong>'+rate+'%</strong></div>';
+    }).join("");
+    modalExtra.insertAdjacentHTML("beforeend",'<section class="v11-analytics"><strong>WIN RATE BY DIFFICULTY</strong>'+chart+'<p>Rates use completed wins divided by tracked attempts. New records are stored locally.</p></section>');
+  };
+
+  // Keep the legacy install control and the minimal landing page unchanged.
+  updateStats();
+
 })();
