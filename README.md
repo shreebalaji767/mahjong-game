@@ -177,3 +177,14 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Includes wall/deal, hand sorting, draw/discard turns, basic hand completion, discard claims (Ron/Pon/Chi), Riichi declaration and local score display.
 - This is a playable foundational implementation, not a full tournament-grade rules engine: complete scoring/fan/yaku coverage, kans, flowers and full seat/round progression remain future work. No online multiplayer or server is implied.
 - Offline cache advanced to V16 and includes the separate traditional game module.
+
+
+## V18 gameplay and table improvements
+- Traditional Mahjong hand validation now accounts for exposed melds, so winning-hand checks work after Pon and Chi rather than requiring fourteen concealed tiles.
+- Riichi practice now checks a small, explicitly limited yaku set before accepting Ron or Tsumo; this is not a complete tournament yaku/scoring engine.
+- Local AI discards use basic pair and sequence connectivity rather than choosing almost randomly.
+- AI seats can claim basic Pon and the next-seat Chi, then continue their discard.
+- Traditional table touch targets, keyboard focus, small-screen layout and reduced-motion behavior have been improved.
+- Offline cache revision advanced to V18.
+
+The traditional table remains a practice implementation. Complete Japanese scoring/furiten/dora/kan, Chinese and Hong Kong fan tables, full payment transfers, flowers and complete round progression remain future work; the interface does not claim tournament-rule completeness.
