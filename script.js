@@ -1224,6 +1224,10 @@
   render=function(){v13OldRender();board.classList.toggle("v13-symbol-assist",!!profile.v13SymbolAssist);board.classList.toggle("v13-focus-assist",!!profile.v13FocusAssist);board.querySelectorAll(".tile").forEach(node=>{const t=tiles.find(x=>String(x.id)===node.dataset.id);if(t&&profile.v13PlainLabels)node.setAttribute("aria-label",(isFree(t)?"Available":"Blocked")+" "+t.label.toLowerCase()+" tile, "+t.face)})};
   // Theme and tile rendering polish: layered depth is CSS-only, not a WebGL 3D engine.
   document.body.dataset.v13="imperial";
+  if(profile.v13Theme)document.body.dataset.theme=profile.v13Theme;
+  if(profile.v13Texture)document.body.dataset.texture=profile.v13Texture;
+  if(profile.v13TileBack)document.body.dataset.tileback=profile.v13TileBack;
+  if(profile.v13Frame)document.body.dataset.frame=profile.v13Frame;
   if(!profile.v13Welcome){profile.v13Welcome=true;saveProfile();showToast("Imperial Edition unlocked · 2,000 gardens and puzzle lab")}
   const v13BaseMake=makeGame;
   makeGame=function(opts={}){if(!opts.keepMode){v13Mode=opts.campaign?"campaign":opts.isDaily?"daily":"classic";v12BossActive=false;v13MismatchCount=0;v13HintUsed=false}v13BaseMake(opts)};
