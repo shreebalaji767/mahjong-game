@@ -197,3 +197,17 @@ body[data-contrast="high"] .mode-card,body[data-contrast="high"] .feature-card,b
 }
 @media(max-width:380px){.brand strong{font-size:10px}.brand small{font-size:7px}.top-actions .icon-button{width:31px;height:31px}}
 @media(prefers-reduced-motion:reduce){.v6-toast{transition:none}}
+
+/* V7: gameplay clarity and responsive match feedback */
+.v7-board-insights{display:flex;justify-content:center;gap:clamp(12px,4vw,36px);flex-wrap:wrap;margin:12px auto 15px;padding:10px 14px;max-width:620px;border:1px solid #d8b87530;background:#061d1980;border-radius:10px}
+.v7-board-insights>span{display:grid;gap:4px;text-align:center;min-width:76px}
+.v7-board-insights small{font-size:8px;letter-spacing:.13em;color:#9eb3a5}
+.v7-board-insights strong{font:700 17px Cinzel,serif;color:#f0d99e;font-variant-numeric:tabular-nums}
+.v7-rating strong{letter-spacing:.08em}
+.v7-daily-record{margin:8px auto 0;text-align:center;color:#8eaa99;font-size:9px;letter-spacing:.04em}
+.v7-clear-pulse{animation:v7BoardClear .34s ease-out}
+@keyframes v7BoardClear{0%{filter:brightness(1)}45%{filter:brightness(1.28) drop-shadow(0 0 12px #e8cb7b55)}100%{filter:brightness(1)}}
+.v7-clear-reward{padding:12px;border:1px solid #d8b87555;background:#d8b8750c;border-radius:8px;color:#d9e4d8}
+.v7-clear-reward strong{color:#f0d99e;font-size:15px}
+@media(max-width:480px){.v7-board-insights{gap:8px;padding:9px 6px}.v7-board-insights>span{min-width:66px}.v7-board-insights small{font-size:7px}.v7-board-insights strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.v7-clear-pulse{animation:none}}
