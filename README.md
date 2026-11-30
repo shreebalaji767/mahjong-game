@@ -116,3 +116,19 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Statistics include a visual win-rate comparison across the four difficulty tiers.
 - Tile presentation and board framing have been refined for clearer selection, less visual clutter and reduced motion support.
 - Service-worker cache revision advanced to V11 for installed copies.
+
+
+## V12 Jade Dynasty Deluxe
+- Campaign expanded from 500 to 1,000 gardens across 30 named realms. Progress remains stored locally, and older profiles are clamped/migrated without discarding their existing progress.
+- Two additional verified board layouts, Dragon and Pagoda, use the same constructive legal-pair generator as the original layouts.
+- Strategy Academy adds five interactive lessons covering tile freedom, planning, the live solver and clean clears.
+- Dragon Boss challenge uses the Dragon layout, Grandmaster scoring and a two-mismatch limit. A successful clear awards a local 300-coin bonus.
+- Theme Studio adds Dawn Silk, Orchid Garden and Obsidian Palace alongside Jade, Midnight and Rosewood.
+- Four rare tile finishes unlock through XP progression: Moonstone Glass, Jadefire Dragon, Starlight Porcelain and Silver Crane.
+- Replay Theatre can browse saved runs and step through their recorded moves; older entries without move logs remain viewable as summary records.
+- Statistics add daily and monthly progress summaries using locally stored daily puzzle results.
+- Save Recovery keeps a secondary local profile snapshot and offers a manual restore flow. This is a same-browser/device safety copy, not cloud backup; use JSON Backup & Restore to move progress between devices.
+- Accessibility improvements include clearer keyboard focus, board labels and additional strategy guidance. Existing high-contrast, pattern-assisted tiles, reduced motion and touch support remain available.
+- Backup export is version 8; import continues to accept versions 5 through 8 and validates the profile before applying it.
+- Offline service-worker cache revision advanced to V12.
+- No online leaderboard, cloud sync or online multiplayer is claimed; all profile data remains local to the browser.
