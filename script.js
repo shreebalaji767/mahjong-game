@@ -781,7 +781,7 @@
   };
   const v12OldStartV4=startV4Campaign;
   startV4Campaign=function(){
-    campaignLevel=Math.min(1000,profile.level200||1);profile.campaignLevel=campaignLevel;gameMode="campaign";
+    v12BossActive=false;campaignLevel=Math.min(1000,profile.level200||1);profile.campaignLevel=campaignLevel;gameMode="campaign";
     difficulty=campaignLevel>700?"grandmaster":campaignLevel>350?"expert":campaignLevel>120?"standard":"easy";
     makeGame({layout:campaignLevel%3===1?"classic":campaignLevel%3===2?"pavilion":"butterfly",campaign:true});
     setMessage(campaignLevel%25===0?"BOSS GARDEN · "+(regionNames[Math.min(29,Math.floor((campaignLevel-1)/34))])+" · Two mistake allowance.":"Realm "+Math.ceil(campaignLevel/34)+" · Garden "+campaignLevel+" of 1000.");
@@ -994,6 +994,10 @@
   const v12OldRender=render;
   render=function(){
     v12OldRender();
+    const layoutRows=layouts[currentLayout]&&layouts[currentLayout].rows||layouts.classic.rows;
+    const maxCols=Math.max(...layoutRows.map(row=>Math.max(...row)))+1;
+    board.style.gridTemplateRows="repeat("+layoutRows.length+",var(--tile-h))";
+    board.style.gridTemplateColumns="repeat("+maxCols+",var(--tile-w))";
     board.setAttribute("role","group");board.setAttribute("aria-label","Mahjong board. Select two matching free tiles.");
     board.querySelectorAll(".tile").forEach(node=>{
       const tile=tiles.find(t=>String(t.id)===node.dataset.id);
