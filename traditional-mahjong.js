@@ -16,8 +16,9 @@ function win(h,openMelds=0){
 function tenpai(h,openMelds=0){return h.length===13-openMelds*3&&faces.some(t=>win([...h,t],openMelds))}
 function hasYaku(h,player,openMelds=0){
  if(player.riichi)return true;
- if(h.every(t=>suits.includes(t[0])&&+t[1]>=2&&+t[1]<=8))return true;
- for(const t of ["Wh","G","R","E","S","W","N"])if(count(h,t)>=3)return true;
+ const all=[...h,...player.melds.flat()];
+ if(all.every(t=>suits.includes(t[0])&&+t[1]>=2&&+t[1]<=8))return true;
+ for(const t of ["Wh","G","R"])if(count(all,t)>=3)return true;
  return false
 }
 function aiDiscardIndex(hand){
