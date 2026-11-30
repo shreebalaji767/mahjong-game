@@ -1486,4 +1486,26 @@
   if(profile.v14Weather)document.body.dataset.weather=profile.v14Weather;
   refreshV3();refreshV4();
 
+
+  // V15: mastery view is derived from existing local profile data; it never
+  // fabricates per-realm completion or sends progress to a server.
+  function v15Mastery(){
+    const level=Math.max(1,Math.min(3000,Number(profile.campaignLevel||profile.level200||1)));
+    const realm=Math.min(60,Math.ceil(level/50));
+    const inRealm=((level-1)%50)+1;
+    const next=level<3000?Math.ceil(level/50)*50+1:null;
+    const wins=Number(profile.wins)||0, stars=Number(profile.totalStars)||0;
+    const records=Array.isArray(profile.records)?profile.records:[];
+    const recent=records.slice(-10);
+    const perfect=recent.filter(r=>r&&r.perfect).length;
+    const advice=wins===0?"Start with a Classic garden to establish your first clear.":perfect===0?"Try a careful run without using shuffle; focus on pairs that uncover the most tiles.":"Keep building consistency: replay a familiar layout and aim for a clean, unassisted finish.";
+    openModal("Realm mastery","✦",
+      "<p><strong>Realm "+realm+" of 60</strong> · Garden "+inRealm+" of 50</p>"+
+      "<p><strong>"+wins+"</strong> total clears · <strong>"+stars+"</strong> campaign stars · <strong>"+recent.length+"</strong> recent records inspected</p>"+
+      "<p>"+(next?"Next realm unlock checkpoint: garden "+(next-1)+".":"The full 3,000-garden campaign checkpoint is reached.")+"</p>"+
+      "<p><strong>Practice note</strong><br>"+advice+"</p>"+
+      "<p>Progress is calculated from this device's saved campaign level and run records. Realm-by-realm completion is not inferred where the save does not track it.</p>");
+  }
+  v14AddFeature("v15Mastery","Realm mastery","Campaign checkpoints and personal practice","✦",v15Mastery);
+
 })();
