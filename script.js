@@ -1324,7 +1324,7 @@
     if(mode==="v14speed"){if(v14SpeedClock)clearInterval(v14SpeedClock);v14SpeedClock=null;modalContent.insertAdjacentHTML("beforeend","<p><strong>Five-minute speed run complete.</strong> Final score: "+score+".</p>");}
     if(mode==="v14bracket"&&profile.v14Bracket){
       const result=v14BracketRecord(score,elapsed);
-      if(result&&result.champion){modalContent.insertAdjacentHTML("beforeend","<p><strong>Local tournament champion:</strong> "+result.champion.replace(/[&<>"]/g,"")+". The bracket is saved in your local tournament history.</p>");modalAction.textContent="View tournament";modalAction.onclick=()=>v14TournamentBracket()}
+      if(result&&result.champion){modalContent.insertAdjacentHTML("beforeend","<p><strong>Local tournament champion:</strong> "+result.champion.replace(/[&<>"]/g,"")+". The bracket is saved in your local tournament history.</p>");modalAction.textContent="View tournament";modalAction.onclick=()=>v14TournamentHistoryView()}
       else if(result){modalContent.insertAdjacentHTML("beforeend","<p><strong>"+result.round+" round complete.</strong> Next seat: "+result.next.replace(/[&<>"]/g,"")+".</p>");modalAction.textContent="Start next seat";modalAction.onclick=()=>v14BracketStartGame()}
     }
     if(mode==="dailyboss"&&profile.v14BossRunDate===localDate()){
@@ -1426,10 +1426,11 @@
   }
   function v14Museum(){openModal("Imperial museum","🏛","<p>Explore your collection of "+skinCatalog.length+" tile finishes and "+Object.keys(layouts).length+" board formations.</p><p>Unlocked tile finishes: "+skinCatalog.filter(s=>(profile.xp||0)>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+"</p><p>Recorded replays: "+(profile.replays||[]).length+" · Saved custom formation: "+(profile.v14EditorRows?"Yes":"Not yet")+"</p>");}
 
+  function v14TournamentHistoryView(){const rows=profile.v14TournamentHistory||[];const html=rows.length?'<ol>'+rows.map(r=>'<li><strong>'+String(r.champion||"Unknown").replace(/[&<>"]/g,"")+'</strong> · '+(r.date||"")+' · Final '+(r.scores||[]).join("–")+'</li>').join("")+'</ol>':'<p>No local tournament has been completed yet.</p>';openModal("Tournament history","♜","<p>Recent four-seat brackets saved on this device.</p>",html)}
   function v14BracketStartGame(){const b=profile.v14Bracket;if(!b)return;const name=b.round==="semifinal"?b.players[b.index]:b.finalists[b.index];gameMode="v14bracket";campaignMode=false;timedMode=false;v13Mode="classic";makeGame({layout:"classic",keepMode:true});setMessage((b.round==="semifinal"?"Semifinal":"Final")+" · "+name+" is playing now. Complete the board to record the score.");}
   function v14TournamentBracket(){
     openModal("Local four-seat tournament","♜","<p>Run a six-game bracket on this device: two semifinals, then a final. Each participant takes a turn on the same device. Higher score wins; fastest clear breaks a tie.</p>",'<label for="v14PlayerA">PLAYER 1</label><input id="v14PlayerA" maxlength="24" value="Player 1"><label for="v14PlayerB">PLAYER 2</label><input id="v14PlayerB" maxlength="24" value="Player 2"><label for="v14PlayerC">PLAYER 3</label><input id="v14PlayerC" maxlength="24" value="Player 3"><label for="v14PlayerD">PLAYER 4</label><input id="v14PlayerD" maxlength="24" value="Player 4"><button id="v14BracketBegin">Begin tournament</button>');
-    $("v14BracketBegin").onclick=()=>{const names=["A","B","C","D"].map((k,i)=>$("v14Player"+k).value.trim()||"Player "+(i+1));profile.v14Bracket={players:names,round:"semifinal",index:0,semiScores:{},semiTimes:{},finalists:[],finalScores:[],finalTimes:[]};saveProfile();v14BracketStartGame()};
+    $("v14BracketBegin").onclick=()=>{const names=["A","B","C","D"].map((k,i)=>$("v14Player"+k).value.trim()||"Player "+(i+1));profile.v14Bracket={players:names,round:"semifinal",index:0,semiScores:{},semiTimes:{},finalists:[],finalScores:[],finalTimes:[]};saveProfile();v14BracketStartGame()};const historyButton=document.createElement("button");historyButton.textContent="View past brackets";historyButton.onclick=v14TournamentHistoryView;modalExtra.appendChild(historyButton);
   }
   function v14BracketRecord(scoreNow,timeNow){
     const b=profile.v14Bracket;if(!b)return;
