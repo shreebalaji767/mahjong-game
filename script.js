@@ -1224,7 +1224,7 @@
   const v13OldProfileView=showProfile;
   showProfile=function(){v13OldProfileView();modalContent.innerHTML=modalContent.innerHTML.replace(/\/1000/g,"/2000")};
   const v13OldStatsView=showStats;
-  showStats=function(){v13OldStatsView();modalContent.innerHTML=modalContent.innerHTML.replace(/\/1000/g,"/2000");modalExtra.insertAdjacentHTML("beforeend",'<section class="v13-analytics"><strong>IMPERIAL PERFORMANCE</strong><p>Campaign: '+campaignLevel+'/2000 · Realms: '+Math.ceil(campaignLevel/45)+'/45 · Collection: '+skinCatalog.filter(s=>(profile.xp||0)>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+'/'+skinCatalog.length+'</p><p>Saved replays: '+(profile.replays||[]).length+' · Profile slots: 3 · Backup rotation: up to 3 local snapshots</p></section>')};
+  showStats=function(){v13OldStatsView();modalContent.innerHTML=modalContent.innerHTML.replace(/\/1000/g,"/2000")};
   v12RecoverProfile=function(){
     try{
       const snapshot=localStorage.getItem("jadeDynastyRecoveryV12");if(!snapshot){openModal("Save recovery","↺","<p>No recovery snapshot is available on this device.</p>");return}
