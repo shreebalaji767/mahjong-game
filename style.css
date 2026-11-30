@@ -288,3 +288,29 @@ body.landing-view .footer{display:none!important}
  body.landing-view .minimal-hero .landing-primary,
  body.landing-view .minimal-hero .landing-secondary{width:100%}
 }
+
+
+/* V10: ultra-minimal landing — one title and the essential actions */
+body.landing-view{background:var(--night)}
+body.landing-view .ambient,
+body.landing-view .topbar,
+body.landing-view .minimal-hero .landing-seal,
+body.landing-view .minimal-hero .eyebrow,
+body.landing-view .minimal-hero .landing-copy,
+body.landing-view .last-played,
+body.landing-view .landing-install-row{display:none!important}
+body.landing-view .app-shell{width:min(100% - 28px,520px);min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+body.landing-view .landing-screen{width:100%;max-width:none;margin:0;padding:0;display:flex;align-items:center;justify-content:center;min-height:100svh}
+body.landing-view .minimal-hero{width:100%;max-width:440px;margin:0;padding:24px 12px;border:0;background:none;box-shadow:none;text-align:center}
+body.landing-view .minimal-hero h1{margin:0;color:var(--gold-bright);font:600 clamp(27px,5vw,38px)/1.2 Cinzel,serif;letter-spacing:.12em;text-transform:uppercase}
+body.landing-view .minimal-hero h1 em{color:inherit;font-style:normal}
+body.landing-view .minimal-hero .landing-actions{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:min(100%,230px);margin:28px auto 0}
+body.landing-view .minimal-hero .landing-primary{min-height:48px;width:100%;border-radius:2px;box-shadow:none}
+body.landing-view .minimal-hero .landing-secondary{width:100%;min-height:40px;border:0;background:transparent;color:#a7b9a9}
+body.landing-view .minimal-hero .landing-primary:hover,
+body.landing-view .minimal-hero .landing-secondary:hover{transform:none}
+@media(max-width:560px){
+ body.landing-view .app-shell{width:calc(100% - 24px)}
+ body.landing-view .minimal-hero{padding:18px 4px}
+ body.landing-view .minimal-hero .landing-actions{margin-top:24px}
+}
