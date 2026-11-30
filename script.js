@@ -1193,6 +1193,35 @@
   saveProfile=function(){v13OldSave();v13IntegritySnapshot()};
   const v13OldStats=showStats;
   showStats=function(){v13OldStats();modalExtra.insertAdjacentHTML("beforeend",'<section class="v13-analytics"><strong>IMPERIAL PERFORMANCE</strong><p>Campaign: '+campaignLevel+'/2000 · Realms: '+Math.ceil(campaignLevel/45)+'/45 · Collection: '+skinCatalog.filter(s=>(profile.xp||0)>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+'/'+skinCatalog.length+'</p><p>Saved replays: '+(profile.replays||[]).length+' · Profile slots: 3 · Backup rotation: up to 3 local snapshots</p></section>')};
+
+  // Environment Studio: seasonal table palettes, felt textures, tile backs and board frames.
+  function v13EnvironmentStudio(){
+    const theme=profile.v13Theme||"jade",texture=profile.v13Texture||"plain",back=profile.v13TileBack||"ivory",frame=profile.v13Frame||"imperial";
+    openModal("Environment studio","☯","<p>Personalize the garden atmosphere. These visual choices are stored locally.</p>",
+      '<label for="v13Theme">SEASONAL ATMOSPHERE</label><select id="v13Theme"><option value="jade">Jade garden</option><option value="dawn">Dawn silk</option><option value="orchid">Orchid season</option><option value="obsidian">Obsidian night</option><option value="spring">Spring blossom</option><option value="summer">Summer bamboo</option><option value="autumn">Autumn maple</option><option value="winter">Winter moon</option></select><label for="v13Texture">TABLE TEXTURE</label><select id="v13Texture"><option value="plain">Polished felt</option><option value="woven">Woven silk</option><option value="grain">Fine woodgrain</option><option value="cloud">Cloud pattern</option></select><label for="v13TileBack">TILE FINISH</label><select id="v13TileBack"><option value="ivory">Ivory</option><option value="jade">Jade edge</option><option value="midnight">Midnight edge</option><option value="rose">Rose edge</option></select><label for="v13Frame">BOARD FRAME</label><select id="v13Frame"><option value="imperial">Imperial gold</option><option value="moon">Moonlit silver</option><option value="bamboo">Bamboo lacquer</option></select><button id="v13ApplyEnvironment">Apply atmosphere</button>');
+    $("v13Theme").value=theme;$("v13Texture").value=texture;$("v13TileBack").value=back;$("v13Frame").value=frame;
+    $("v13ApplyEnvironment").onclick=()=>{profile.v13Theme=$("v13Theme").value;profile.v13Texture=$("v13Texture").value;profile.v13TileBack=$("v13TileBack").value;profile.v13Frame=$("v13Frame").value;document.body.dataset.theme=profile.v13Theme;document.body.dataset.texture=profile.v13Texture;document.body.dataset.tileback=profile.v13TileBack;document.body.dataset.frame=profile.v13Frame;saveProfile();render();closeModal();showToast("Garden atmosphere updated")};
+  }
+  function v13Accessibility(){
+    openModal("Accessibility 2.0","◉","<p>Choose extra visual and interaction aids. Existing high contrast, reduced motion, tile zoom and keyboard support remain available.</p>",
+      '<label><input type="checkbox" id="v13Symbols" '+(profile.v13SymbolAssist?"checked":"")+' /> Add tile-family symbols</label><label><input type="checkbox" id="v13LargeFocus" '+(profile.v13FocusAssist?"checked":"")+' /> Stronger focus and selection outlines</label><label><input type="checkbox" id="v13PlainLabels" '+(profile.v13PlainLabels?"checked":"")+' /> Plain-language tile labels</label><button id="v13ApplyAccess">Save accessibility settings</button>');
+    $("v13ApplyAccess").onclick=()=>{profile.v13SymbolAssist=$("v13Symbols").checked;profile.v13FocusAssist=$("v13LargeFocus").checked;profile.v13PlainLabels=$("v13PlainLabels").checked;saveProfile();render();closeModal();showToast("Accessibility preferences saved")};
+  }
+  function v13BackupManager(){
+    const ring=(()=>{try{return JSON.parse(localStorage.getItem("jadeDynastyV13BackupRing")||"[]")}catch(_){return []}})();
+    const rows=ring.slice().reverse().map((entry,i)=>{const raw=JSON.stringify(entry.data),sum=Array.from(raw).reduce((h,ch)=>((h*31)+ch.charCodeAt(0))>>>0,7),valid=sum===entry.checksum;return '<div class="v13-backup-row"><strong>Snapshot '+(i+1)+'</strong><small>'+new Date(entry.at).toLocaleString()+' · '+(valid?"Integrity verified":"Integrity check failed")+'</small><button data-v13-restore="'+i+'" '+(!valid?"disabled":"")+' >Restore this snapshot</button></div>'}).join("");
+    openModal("Save manager","⇧","<p>Three rotating browser-local snapshots are kept when storage allows. Restore replaces the active local profile. Downloaded JSON backups remain the best way to move progress between devices.</p>",rows||"<p>No rotation snapshots have been recorded yet.</p>");
+    modalExtra.querySelectorAll("[data-v13-restore]").forEach(b=>b.onclick=()=>{
+      const item=ring.slice().reverse()[Number(b.dataset.v13Restore)];if(!item)return;
+      openModal("Confirm snapshot restore","↺","<p>This will replace the current local profile with the selected verified snapshot.</p>","<p>"+(item.data.wins||0)+" wins · "+(item.data.coins||0)+" coins · Campaign "+(item.data.campaignLevel||1)+"/2000</p>","Restore profile");
+      modalAction.onclick=()=>{profile=JSON.parse(JSON.stringify(item.data));campaignLevel=Math.max(1,Math.min(2000,Number(profile.campaignLevel||profile.level200||1)));profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;localStorage.setItem(STORAGE,JSON.stringify(profile));saveProfile();refreshV3();refreshV4();render();closeModal();showToast("Verified local snapshot restored")};
+    });
+  }
+  v13AddFeature("v13Environment","Environment studio","Seasonal tables, textures and frames","☯",v13EnvironmentStudio);
+  v13AddFeature("v13Access","Accessibility 2.0","Symbols, focus and clear labels","◉",v13Accessibility);
+  v13AddFeature("v13BackupManager","Save manager","Verify and restore rotating snapshots","⇧",v13BackupManager);
+  const v13OldRender=render;
+  render=function(){v13OldRender();board.classList.toggle("v13-symbol-assist",!!profile.v13SymbolAssist);board.classList.toggle("v13-focus-assist",!!profile.v13FocusAssist);board.querySelectorAll(".tile").forEach(node=>{const t=tiles.find(x=>String(x.id)===node.dataset.id);if(t&&profile.v13PlainLabels)node.setAttribute("aria-label",(isFree(t)?"Available":"Blocked")+" "+t.label.toLowerCase()+" tile, "+t.face)})};
   // Theme and tile rendering polish: layered depth is CSS-only, not a WebGL 3D engine.
   document.body.dataset.v13="imperial";
   if(!profile.v13Welcome){profile.v13Welcome=true;saveProfile();showToast("Imperial Edition unlocked · 2,000 gardens and puzzle lab")}
