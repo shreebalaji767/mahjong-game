@@ -784,7 +784,7 @@
     v12BossActive=false;campaignLevel=Math.min(1000,profile.level200||1);profile.campaignLevel=campaignLevel;gameMode="campaign";
     difficulty=campaignLevel>700?"grandmaster":campaignLevel>350?"expert":campaignLevel>120?"standard":"easy";
     makeGame({layout:campaignLevel%3===1?"classic":campaignLevel%3===2?"pavilion":"butterfly",campaign:true});
-    setMessage(campaignLevel%25===0?"BOSS GARDEN · "+(regionNames[Math.min(29,Math.floor((campaignLevel-1)/34))])+" · Two mistake allowance.":"Realm "+Math.ceil(campaignLevel/34)+" · Garden "+campaignLevel+" of 1000.");
+    setMessage("Realm "+Math.ceil(campaignLevel/34)+" · Garden "+campaignLevel+" of 1000.");
   };
   const v12OldStartCampaign=startCampaign;
   startCampaign=function(){
@@ -792,7 +792,7 @@
     gameMode="campaign";
     difficulty=campaignLevel>700?"grandmaster":campaignLevel>350?"expert":campaignLevel>120?"standard":"easy";
     makeGame({layout:campaignLevel%3===1?"classic":campaignLevel%3===2?"pavilion":"butterfly",campaign:true});
-    setMessage(campaignLevel%25===0?"BOSS GARDEN · Two mistake allowance.":"Campaign garden "+campaignLevel+" of 1000.");
+    setMessage("Campaign garden "+campaignLevel+" of 1000.");
   };
   const v12OldRefreshV4=refreshV4;
   refreshV4=function(){
