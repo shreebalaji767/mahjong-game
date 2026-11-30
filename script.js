@@ -1279,6 +1279,165 @@
   choose=function(id){const wasSelected=!!selected;v13PersistChoose(id);if(wasSelected&&profile.resume){profile.resume.v13Mode=v13Mode;profile.resume.v13MismatchCount=v13MismatchCount;profile.resume.v13MoveLimit=v13MoveLimit;saveResume()}};
   const v13BaseMake=makeGame;
   makeGame=function(opts={}){if(!opts.keepMode){v13Mode=opts.campaign?"campaign":opts.isDaily?"daily":"classic";v12BossActive=false;v13MismatchCount=0;v13HintUsed=false}v13BaseMake(opts)};
+
+  // ---- V14 Grand Imperial Edition ----
+  const v14RealmNames=["Jade Kingdom","Bamboo Coast","Moonlit Isles","Crimson Citadel","Cloud Monastery","Golden Desert","Lotus Empire","Dragon Highlands","Celestial Court","Eternal Palace","Frosted Summit","Ember Valley","Sapphire Dominion","Whispering Gardens","Dragon Throne","Silver Pavilion","Ivory Coast","Obsidian Reach","Rosewater Vale","Thunder Peaks","Amber Expanse","Pearl Archipelago","Sunfire Kingdom","Mistwood Realm","Jade Frontier","Starlight Basin","Azure Peninsula","Cypress Dominion","Moonstone Marches","The Celestial Gate","Phoenix Crown","Saffron Peninsula","Jadewater Delta","Gilded Steppe","White Crane Summit","Lantern Coast","Singing Cypress","Vermilion Basin","Thousand Bridges","Opal Highlands","Rain Palace","Cloudsea Frontier","Imperial Observatory","Dawn Kingdom","The Eternal Meridian","Crane's Horizon","Saffron Moon","Seven Rivers","Celestial Harbor","Thousand Lanterns","Ivory Dragon Court","Emerald Passage","Silver Bamboo","The Quiet Meridian","Golden Phoenix","Jade Observatory","Lotus Crown","Moonlit Frontier","The Imperial Sea","Eternal Spring"];
+  const v14Skins=[["jadephoenix","Jade Phoenix"],["cloudjade","Cloud Jade"],["goldenlotus","Golden Lotus"],["nightbloom","Night Bloom"],["silkdragon","Silk Dragon"],["pearlriver","Pearl River"],["crimsonmoon","Crimson Moon"],["frostlotus","Frost Lotus"],["sunkenjade","Sunken Jade"],["imperialblue","Imperial Blue"],["bambooivory","Bamboo Ivory"],["starglass","Star Glass"],["cinnabar","Cinnabar Lacquer"],["royalplum","Royal Plum"],["mistporcelain","Mist Porcelain"],["dragonscale","Dragon Scale"],["saffron","Saffron Gold"],["mooncrane","Moon Crane"],["jadecloud","Jade Cloud"],["phoenixfeather","Phoenix Feather"],["riverstone","River Stone"],["opaljade","Opal Jade"],["lanternsilk","Lantern Silk"],["winterpearl","Winter Pearl"],["blacklacquer","Black Lacquer"],["lotusink","Lotus Ink"],["amberglass","Amber Glass"],["celestialivory","Celestial Ivory"],["stormblue","Storm Blue"],["rosejade","Rose Jade"],["sunfire","Sunfire Enamel"],["quietmoon","Quiet Moon"],["dragonivory","Dragon Ivory"],["silverlotus","Silver Lotus"],["deepcypress","Deep Cypress"],["cloudporcelain","Cloud Porcelain"],["goldenbamboo","Golden Bamboo"],["opalnight","Opal Night"],["vermilion","Vermilion Silk"],["glacierjade","Glacier Jade"],["thunderstone","Thunder Stone"],["pearlcloud","Pearl Cloud"],["phoenixlacquer","Phoenix Lacquer"],["eternalblue","Eternal Blue"],["jadebloom","Jade Bloom"],["moonstonegold","Moonstone Gold"],["imperialrose","Imperial Rose"],["crystalbamboo","Crystal Bamboo"],["sunriseivory","Sunrise Ivory"],["dragoncrown","Dragon Crown"]];
+  v14Skins.forEach((item,i)=>{if(!skinCatalog.some(x=>x.id===item[0]))skinCatalog.push({id:item[0],name:item[1],xp:19000+i*300})});
+  v14RealmNames.slice(45).forEach(n=>{if(!regionNames.includes(n))regionNames.push(n)});
+  const v14CampaignCap=3000;
+  campaignLevel=Math.max(1,Math.min(v14CampaignCap,Number(profile.campaignLevel||profile.level200||1)));
+  profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;
+  const v14CampaignBadge=achievementCatalog.find(a=>a[0]==="campaign-master");
+  if(v14CampaignBadge){v14CampaignBadge[1]="Grand Imperial";v14CampaignBadge[2]="Complete all 3,000 campaign gardens."}
+  achievementCatalog.push(["v14-editor","Garden Architect","Create and clear a custom board."],["v14-creator","Puzzle Curator","Export a custom puzzle code."],["v14-realm","Realm Walker","Reach the 60th realm."],["v14-milestone","Imperial Milestone","Clear a 50-garden campaign milestone."],["v14-collector","Imperial Curator","Unlock a V14 tile finish."]);
+  const v14OldRefresh=refreshV3;
+  refreshV3=function(){v14OldRefresh();if($("campaignProgress"))$("campaignProgress").textContent="Level "+campaignLevel+" of 3000 · "+(campaignLevel===3000?"Grand Imperial finale":"Next: "+(campaignLevel+1));if($("worldSummary"))$("worldSummary").textContent=Math.ceil(campaignLevel/50)+" of 60 realms · Level "+campaignLevel+"/3000";if($("collectionSummary"))$("collectionSummary").textContent=skinCatalog.filter(x=>(profile.xp||0)>=x.xp||(profile.coinSkins||[]).includes(x.id)).length+" of "+skinCatalog.length+" tile sets unlocked"};
+  showCampaign=function(){
+    const first=Math.max(1,Math.floor((campaignLevel-1)/50)*50+1),last=Math.min(v14CampaignCap,first+49);
+    let html='<div class="level-grid v12-level-grid">';
+    for(let n=first;n<=last;n++)html+='<button class="level-button '+(n<campaignLevel?"done ":"")+(n===campaignLevel?"current":"")+'" data-v14-level="'+n+'" '+(n>campaignLevel?"disabled":"")+'>'+n+'</button>';
+    html+='</div>';openModal("The three thousand gardens","百","<p>Sixty realms · 3,000 gardens. Every 50th garden is a milestone event.</p><p><strong>Progress:</strong> "+(campaignLevel-1)+" cleared · "+campaignLevel+" / 3000</p>",html);
+    modalExtra.querySelectorAll("[data-v14-level]").forEach(b=>b.onclick=()=>{campaignLevel=Number(b.dataset.v14Level);profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();startCampaign()});
+  };
+  startCampaign=function(){campaignMode=true;gameMode="campaign";difficulty=campaignLevel>2200?"grandmaster":campaignLevel>1200?"expert":campaignLevel>300?"standard":"easy";const set=["classic","pavilion","butterfly","dragon","pagoda","tiger","crane","lotus"];makeGame({layout:set[(campaignLevel-1)%set.length],campaign:true});setMessage((campaignLevel%50===0?"IMPERIAL MILESTONE · ":"")+ "Realm "+Math.ceil(campaignLevel/50)+" · Garden "+campaignLevel+" of 3000.")};
+  showWorld=function(){
+    let html='<div class="region-grid v12-region-grid">';
+    v14RealmNames.forEach((name,i)=>{const first=i*50+1,last=Math.min(3000,first+49),open=campaignLevel>=first;html+='<button class="region-card" data-v14-region="'+i+'" '+(!open?"disabled":"")+'><strong>'+(i+1)+". "+name+'</strong><small>Gardens '+first+"–"+last+(open?" · Unlocked":" · Locked")+'</small></button>'});
+    html+='</div>';openModal("The sixty realms","地","<p>Explore 60 imperial realms and 3,000 gardens.</p><p><strong>Progress:</strong> "+campaignLevel+" / 3000</p>",html);
+    modalExtra.querySelectorAll("[data-v14-region]").forEach(b=>b.onclick=()=>{campaignLevel=Math.max(campaignLevel,Number(b.dataset.v14Region)*50+1);profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();startCampaign()});
+  };
+  const v14OldWin=win;
+  win=function(){
+    const completed=campaignMode?campaignLevel:0,mode=gameMode;
+    v14OldWin();
+    if(mode==="campaign"){
+      campaignLevel=Math.min(v14CampaignCap,completed+1);profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;
+      if(completed===v14CampaignCap){award("campaign-master");modalContent.insertAdjacentHTML("beforeend","<p><strong>The Grand Imperial campaign is complete.</strong> All 3,000 gardens have been cleared.</p>");modalAction.textContent="Play again"}
+      else if(completed%50===0){profile.coins=(profile.coins||0)+500;profile.xp=(profile.xp||0)+250;award("v14-milestone");modalContent.insertAdjacentHTML("beforeend","<p><strong>Imperial milestone cleared:</strong> +500 coins · +250 XP. Realm "+Math.ceil(completed/50)+" complete.</p>");}
+      else modalContent.insertAdjacentHTML("beforeend","<p><strong>Next garden:</strong> "+campaignLevel+" / 3000.</p>");
+      if(campaignLevel>=2951)award("v14-realm");
+      modalAction.onclick=()=>{closeModal();if(completed<v14CampaignCap)startCampaign();else showWorld()};
+      saveProfile();refreshV3();
+    }
+    if(mode==="v14perfect"&&profile.v14PerfectDate!==localDate()){profile.v14PerfectDate=localDate();profile.coins=(profile.coins||0)+200;modalContent.insertAdjacentHTML("beforeend","<p><strong>Perfect Clear reward:</strong> +200 coins.</p>");saveProfile()}
+    if(mode==="v14speed"){if(v14SpeedClock)clearInterval(v14SpeedClock);v14SpeedClock=null;modalContent.insertAdjacentHTML("beforeend","<p><strong>Five-minute speed run complete.</strong> Final score: "+score+".</p>");}
+  };
+  // A true custom board editor: toggle individual cells, validate the formation,
+  // and share it as a compact portable code. Boards use the same clear-path generator.
+  const v14DefaultCells=()=>Array.from({length:6},(_,r)=>Array.from({length:8},(_,c)=>({r,c}))).flat();
+  let v14EditorCells=Array.isArray(profile.v14EditorCells)?profile.v14EditorCells:v14DefaultCells().map(p=>p.r+":"+p.c);
+  function v14RowsFromCells(cells){
+    const rows=[];cells.forEach(key=>{const [r,c]=key.split(":").map(Number);if(!Number.isInteger(r)||!Number.isInteger(c)||r<0||r>9||c<0||c>11)return;(rows[r]||(rows[r]=[])).push(c)});
+    return rows.map(row=>Array.from(new Set(row||[])).sort((a,b)=>a-b)).filter(row=>row.length);
+  }
+  function v14Encode(rows){return btoa(unescape(encodeURIComponent(JSON.stringify({v:1,rows})))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+  function v14Decode(code){const raw=decodeURIComponent(escape(atob(code.replace(/-/g,"+").replace(/_/g,"/"))));const obj=JSON.parse(raw);if(obj.v!==1||!Array.isArray(obj.rows)||obj.rows.length<2||obj.rows.length>10)throw new Error("Invalid garden code.");const rows=obj.rows.map(row=>{if(!Array.isArray(row)||!row.length||row.length>12)throw new Error("Invalid row.");const vals=row.map(Number);if(vals.some(n=>!Number.isInteger(n)||n<0||n>11))throw new Error("Invalid tile position.");return [...new Set(vals)].sort((a,b)=>a-b)});const count=rows.reduce((n,r)=>n+r.length,0);if(count<12||count>96||count%2)throw new Error("A custom garden needs 12–96 tiles and an even tile count.");return rows}
+  function v14Creator(){
+    const cells=new Set(v14EditorCells),draw=()=>{
+      let html='<div class="v14-editor-grid" style="grid-template-columns:repeat(12,minmax(0,1fr))">';
+      for(let r=0;r<10;r++)for(let c=0;c<12;c++){const on=cells.has(r+":"+c);html+='<button type="button" class="v14-cell '+(on?"on":"")+'" data-cell="'+r+':'+c+'" aria-pressed="'+on+'" aria-label="Row '+(r+1)+', column '+(c+1)+'">'+(on?"◆":"·")+'</button>'}
+      html+='</div><p id="v14EditorCount">'+cells.size+' tiles · '+Math.floor(cells.size/2)+' pairs</p><button id="v14EditorSave">Save formation</button><button id="v14EditorPlay">Play custom garden</button><button id="v14EditorExport">Copy/share garden code</button><label for="v14EditorImport">IMPORT GARDEN CODE</label><input id="v14EditorImport" placeholder="Paste a garden code"><button id="v14EditorLoad">Load code</button><p id="v14EditorStatus" role="status"></p>';
+      openModal("Advanced garden creator","⌘","<p>Tap cells to place or remove tiles. Use an even tile count (12–96). The game creates matching faces from a constructive clear sequence.</p>",html);
+      modalExtra.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{const key=b.dataset.cell;if(cells.has(key))cells.delete(key);else cells.add(key);v14EditorCells=[...cells];draw()});
+      $("v14EditorSave").onclick=()=>{const rows=v14RowsFromCells([...cells]);if(cells.size<12||cells.size>96||cells.size%2){$("v14EditorStatus").textContent="Choose an even number of 12–96 cells.";return}profile.v14EditorCells=[...cells];profile.v14EditorRows=rows;saveProfile();$("v14EditorStatus").textContent="Formation saved on this device."};
+      $("v14EditorPlay").onclick=()=>{const rows=v14RowsFromCells([...cells]);if(cells.size<12||cells.size>96||cells.size%2){$("v14EditorStatus").textContent="Choose an even number of 12–96 cells.";return}layouts.v14custom={label:"CUSTOM GARDEN",rows};profile.v14EditorRows=rows;profile.v14EditorCells=[...cells];award("v14-editor");saveProfile();gameMode="v14custom";campaignMode=false;makeGame({layout:"v14custom",keepMode:true});setMessage("Custom garden · "+cells.size/2+" pairs. Your formation is locally saved.")};
+      $("v14EditorExport").onclick=()=>{const rows=v14RowsFromCells([...cells]);if(cells.size<12||cells.size>96||cells.size%2){$("v14EditorStatus").textContent="Choose an even number of 12–96 cells first.";return}const code=v14Encode(rows);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(()=>{$("v14EditorStatus").textContent="Garden code copied: "+code;award("v14-creator");saveProfile()}).catch(()=>{$("v14EditorStatus").textContent="Copy unavailable. Code: "+code})}else $("v14EditorStatus").textContent="Garden code: "+code};
+      $("v14EditorLoad").onclick=()=>{try{const rows=v14Decode($("v14EditorImport").value.trim());cells.clear();rows.forEach((row,r)=>row.forEach(c=>cells.add(r+":"+c)));v14EditorCells=[...cells];draw()}catch(e){$("v14EditorStatus").textContent=e.message}};
+    };
+    draw();
+  }
+  function v14PuzzleIntelligence(){
+    const result=v13Solve(),free=freePairs().length,remaining=tiles.filter(t=>!t.removed).length;
+    const rating=result.solvable?Math.min(10,Math.max(1,Math.ceil(result.nodes/1500))):result.limited?"Unrated · search limit":"No path found within current search";
+    const paths=result.solvable?'<p><strong>One verified solution:</strong> '+result.solution.length+' matching moves. First safe pair: tiles '+result.solution[0].join(" and ")+'.</p>':'<p>Solver could not verify a complete path. A search limit is inconclusive, not proof of an impossible puzzle.</p>';
+    openModal("Advanced puzzle intelligence","⌘","<p><strong>Remaining tiles:</strong> "+remaining+" · <strong>Free matching pairs:</strong> "+free+"</p><p><strong>Search complexity rating:</strong> "+rating+"</p><p><strong>States examined:</strong> "+result.nodes.toLocaleString()+" · Budget: 5,000</p>"+paths,"<p>Hints remain advisory. The solver never plays a move automatically.</p>");
+  }
+  function v14StartMode(mode){
+    if(mode==="v14speed"){gameMode=mode;campaignMode=false;timedMode=false;v13Mode="classic";makeGame({layout:"classic",keepMode:true});v14SpeedRemaining=300;setMessage("Five-minute speed garden · clear the board before the clock expires.");return}
+    if(mode==="v14perfect"){gameMode=mode;campaignMode=false;timedMode=false;v13Mode="nohint";v13MismatchCount=0;v13HintUsed=false;makeGame({layout:"dragon",keepMode:true});$("undoButton").disabled=true;setMessage("Perfect Clear · no hints, undo or shuffle. Clear the full garden cleanly.");return}
+    if(mode==="v14endless"){v13StartMode("endless");gameMode="endless";return}
+    if(mode==="v14survival"){v13StartMode("survival");gameMode="survival";return}
+    if(mode==="v14daily"){v13StartMode("dailyboss");gameMode="dailyboss";return}
+    if(mode==="v14random"){const keys=Object.keys(layouts).filter(k=>k!=="v14custom");const layout=keys[Math.floor(Math.random()*keys.length)];gameMode="v14random";campaignMode=false;makeGame({layout,keepMode:true});setMessage("Random garden challenge · "+layouts[layout].label+".");return}
+  }
+  let v14SpeedClock=null,v14SpeedRemaining=0;
+  const v14OldChoose=choose;
+  choose=function(id){
+    const before=tiles.filter(t=>t.removed).length,prior=selected,target=tiles.find(t=>t.id===id);
+    v14OldChoose(id);
+    if(before===tiles.filter(t=>t.removed).length&&prior&&target&&prior.id!==target.id&&prior.face!==target.face&&gameMode==="v14speed"){}
+    if(gameMode==="v14speed"&&started&&!v14SpeedClock){v14SpeedClock=setInterval(()=>{v14SpeedRemaining--;setMessage("Five-minute speed garden · "+Math.floor(v14SpeedRemaining/60)+":"+String(v14SpeedRemaining%60).padStart(2,"0")+" remaining.");if(v14SpeedRemaining<=0){clearInterval(v14SpeedClock);v14SpeedClock=null;if(timer)clearInterval(timer);timer=null;recordRun("five-minute speed",score,tiles.filter(t=>t.removed).length/2,elapsed);openModal("Speed round finished","⌛","<p>Time expired. You cleared "+(tiles.filter(t=>t.removed).length/2)+" pairs and scored <strong>"+score+"</strong>.</p>");}} ,1000)}
+  };
+  const v14OldHint=hint;
+  hint=function(){if(gameMode==="v14perfect"){setMessage("Hints are disabled in Perfect Clear.");return}v14OldHint()};
+  const v14OldMake=makeGame;
+  makeGame=function(opts={}){if(v14SpeedClock){clearInterval(v14SpeedClock);v14SpeedClock=null}v14OldMake(opts);if(opts.layout==="v14custom"&&profile.v14EditorRows)layouts.v14custom={label:"CUSTOM GARDEN",rows:profile.v14EditorRows};v14ReplayStart=tiles.map(t=>({...t}));};
+  let v14ReplayStart=[];
+  const v14OldSaveReplay=saveReplay;
+  saveReplay=function(mode,points,seconds){v14OldSaveReplay(mode,points,seconds);const r=profile.replays&&profile.replays[profile.replays.length-1];if(r){r.startBoard=v14ReplayStart.map(t=>({...t}));r.moves=(r.moves||[]).map((m,i)=>({...m,move:i+1}));saveProfile()}};
+  // Replay theatre 2.0: actual recorded board snapshot and move sequence, with stepping.
+  showReplay=function(){
+    const runs=profile.replays||[];if(!runs.length){openModal("Replay theatre 2.0","▶","<p>Complete a garden to create your first full replay.</p>");return}
+    let ri=runs.length-1,step=0,speed=1,playTimer=null;
+    const draw=()=>{
+      const r=runs[ri],moves=r.moves||[],remaining=r.startBoard? r.startBoard.length-step*2:null;
+      $("v14ReplayInfo").innerHTML="<strong>"+r.mode+"</strong> · "+r.date+" · "+formatTime(r.time)+"<p>Move "+step+" / "+moves.length+" · "+(remaining===null?"Summary-only replay":remaining+" tiles remaining in recorded sequence")+"</p>"+(step?("<p>Last move: "+(moves[step-1].pair||"Match")+" · "+(moves[step-1].time||"")+"</p>"):"<p>Replay ready at the starting position.</p>");
+      $("v14ReplayPrev").disabled=step===0;$("v14ReplayNext").disabled=step>=moves.length;
+      $("v14ReplayBoard").textContent=r.startBoard? r.startBoard.filter(t=>!t.removed).length-step*2+" tiles remain · "+moves.slice(0,step).map(m=>m.pair).join("  →  "):"This older replay stores a summary only.";
+      $("v14ReplayRun").value=String(ri);
+    };
+    openModal("Replay theatre 2.0","▶","<p>Step through recorded matching moves. Older runs remain available as summaries because they predate board snapshots.</p>",'<label for="v14ReplayRun">RECORDED RUN</label><select id="v14ReplayRun">'+runs.map((r,i)=>'<option value="'+i+'">'+(r.date||"Run "+(i+1))+" · "+(r.mode||"game")+" · "+(r.score||0)+" pts</option>").join("")+'</select><div class="v14-replay-panel"><div id="v14ReplayInfo"></div><div id="v14ReplayBoard"></div></div><button id="v14ReplayPrev">Previous</button><button id="v14ReplayNext">Next</button><label for="v14ReplaySpeed">PLAYBACK SPEED</label><select id="v14ReplaySpeed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><button id="v14ReplayPlay">Play sequence</button>');
+    $("v14ReplayRun").onchange=()=>{ri=Number($("v14ReplayRun").value);step=0;draw()};
+    $("v14ReplayPrev").onclick=()=>{step=Math.max(0,step-1);draw()};$("v14ReplayNext").onclick=()=>{step=Math.min((runs[ri].moves||[]).length,step+1);draw()};
+    $("v14ReplayPlay").onclick=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;$("v14ReplayPlay").textContent="Play sequence";return}speed=Number($("v14ReplaySpeed").value)||1;$("v14ReplayPlay").textContent="Pause playback";playTimer=setInterval(()=>{const max=(runs[ri].moves||[]).length;if(step>=max){clearInterval(playTimer);playTimer=null;$("v14ReplayPlay").textContent="Play sequence";return}step++;draw()},900/speed)};
+    draw();
+  };
+  function v14Dashboard(){
+    const runs=(profile.records||[]).slice(-12),max=Math.max(1,...runs.map(r=>Number(r.score)||0));
+    const bars=runs.map((r,i)=>'<div class="v14-stat-bar" title="'+r.date+' · '+r.score+' points"><span style="height:'+Math.max(4,(Number(r.score)||0)/max*100)+'%"></span><small>'+(i+1)+'</small></div>').join("");
+    const wins=profile.wins||0,avg=wins?Math.round((profile.totalScore||0)/wins):0,accuracy=profile.matchAccuracy||0;
+    openModal("Imperial player dashboard","▥","<p><strong>"+wins+"</strong> clears · <strong>"+(profile.bestScore||0)+"</strong> best score · <strong>"+avg+"</strong> average score</p><p><strong>"+(profile.bestTime?formatTime(profile.bestTime):"—")+"</strong> fastest clear · <strong>"+(profile.dailyWins||[]).length+"</strong> daily clears</p><p><strong>"+(profile.totalStars||0)+"</strong> campaign stars · <strong>"+accuracy+"</strong> recorded accuracy score</p><p>Personal score history · latest "+runs.length+" recorded runs</p>",'<div class="v14-chart" aria-label="Recent local scores">'+(bars||"<p>No score history yet.</p>")+'</div><p>Charts use locally recorded runs only. They do not compare against other players.</p>');
+  }
+  function v14MysteryChest(){
+    const today=localDate();if(profile.v14ChestDate===today){openModal("Imperial mystery chest","▣","<p>Today's chest has already been opened. A new chest arrives tomorrow.</p>");return}
+    const seed=dateSeed(),coins=75+(seed*13%176),xp=25+(seed*7%51);profile.v14ChestDate=today;profile.coins=(profile.coins||0)+coins;profile.xp=(profile.xp||0)+xp;saveProfile();openModal("Imperial mystery chest opened","▣","<p>Your chest contained <strong>"+coins+" coins</strong> and <strong>"+xp+" XP</strong>.</p><p>One chest per local calendar day.</p>");refreshV4();
+  }
+  function v14Environment(){
+    openModal("Living garden studio","☯","<p>Choose a seasonal atmosphere. Effects respect reduced-motion preferences and never start audio without a user action.</p>",'<label for="v14Weather">GARDEN WEATHER</label><select id="v14Weather"><option value="clear">Clear skies</option><option value="rain">Gentle rain</option><option value="leaves">Falling leaves</option><option value="snow">Quiet snowfall</option></select><label for="v14Ambience">AMBIENT SOUND</label><select id="v14Ambience"><option value="off">Off</option><option value="on">Use existing ambient music</option></select><button id="v14ApplyWeather">Apply garden atmosphere</button>');
+    $("v14Weather").value=profile.v14Weather||"clear";$("v14Ambience").value=profile.v14Ambience||"off";
+    $("v14ApplyWeather").onclick=()=>{profile.v14Weather=$("v14Weather").value;profile.v14Ambience=$("v14Ambience").value;document.body.dataset.weather=profile.v14Weather;if(profile.v14Ambience==="on"&&!musicOn)toggleMusic();if(profile.v14Ambience==="off"&&musicOn)toggleMusic();saveProfile();closeModal()};
+  }
+  function v14AchievementHall(){
+    const earned=(profile.achievements||[]);const list=achievementCatalog.map(a=>'<li>'+(earned.includes(a[0])?"🏅 ":"🔒 ")+a[1]+' <small>— '+a[2]+'</small></li>').join("");
+    openModal("Imperial achievement hall","🏅","<p>"+earned.length+" achievement records unlocked.</p>","<ul class=\"v14-achievements\">"+list+"</ul>");
+  }
+  function v14Museum(){openModal("Imperial museum","🏛","<p>Explore your collection of "+skinCatalog.length+" tile finishes and "+Object.keys(layouts).length+" board formations.</p><p>Unlocked tile finishes: "+skinCatalog.filter(s=>(profile.xp||0)>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+"</p><p>Recorded replays: "+(profile.replays||[]).length+" · Saved custom formation: "+(profile.v14EditorRows?"Yes":"Not yet")+"</p>");}
+  function v14AddFeature(id,title,sub,symbol,handler){v13AddFeature(id,title,sub,symbol,handler)}
+  v14AddFeature("v14Creator","Garden creator","Place tiles and share puzzle codes","⌘",v14Creator);
+  v14AddFeature("v14Intelligence","Puzzle intelligence","Search, rate and explain safe moves","◎",v14PuzzleIntelligence);
+  v14AddFeature("v14Dashboard","Player dashboard","Local performance and score history","▥",v14Dashboard);
+  v14AddFeature("v14Environment","Living garden studio","Rain, leaves, snow and ambience","☯",v14Environment);
+  v14AddFeature("v14Chest","Mystery chest","A daily local reward","▣",v14MysteryChest);
+  v14AddFeature("v14Achievements","Achievement hall","All milestones and collection goals","🏅",v14AchievementHall);
+  v14AddFeature("v14Museum","Imperial museum","Your tiles, formations and records","🏛",v14Museum);
+  v14AddFeature("v14Replay","Replay theatre 2.0","Step through recorded moves","▶",showReplay);
+  const v14ModesButton=$("exploreModesButton");
+  if(v14ModesButton){const parent=$("landingMore")||v14ModesButton.parentElement;const holder=document.createElement("div");holder.className="v14-mode-grid";holder.innerHTML='<button class="feature-card" id="v14Speed"><span class="feature-symbol">⌛</span><span><strong>Five-minute speed</strong><small>Clear a garden before time runs out</small></span><b>↗</b></button><button class="feature-card" id="v14Perfect"><span class="feature-symbol">✦</span><span><strong>Perfect clear</strong><small>No hints, undo or shuffle</small></span><b>↗</b></button><button class="feature-card" id="v14Endless"><span class="feature-symbol">∞</span><span><strong>Endless journey</strong><small>Continue through garden stages</small></span><b>↗</b></button><button class="feature-card" id="v14Survival"><span class="feature-symbol">盾</span><span><strong>Imperial survival</strong><small>Three mismatches end the run</small></span><b>↗</b></button><button class="feature-card" id="v14Daily"><span class="feature-symbol">龍</span><span><strong>Daily multi-stage boss</strong><small>Dragon garden challenge</small></span><b>↗</b></button><button class="feature-card" id="v14Random"><span class="feature-symbol">骰</span><span><strong>Random garden</strong><small>A fresh formation every run</small></span><b>↗</b></button>';parent.appendChild(holder);
+    $("v14Speed").onclick=()=>v14StartMode("v14speed");$("v14Perfect").onclick=()=>v14StartMode("v14perfect");$("v14Endless").onclick=()=>v14StartMode("v14endless");$("v14Survival").onclick=()=>v14StartMode("v14survival");$("v14Daily").onclick=()=>v14StartMode("v14daily");$("v14Random").onclick=()=>v14StartMode("v14random");
+  }
+  // V10 backup format. Import remains allowlisted and validates custom formation data.
+  showBackup=function(){
+    openModal("Progress backup","⇧","<p>Export the complete local profile or preview a backup before restoring it.</p>",'<button id="v14ExportBackup">Download V14 backup</button><label for="v14ImportBackup">CHOOSE A BACKUP TO PREVIEW</label><input id="v14ImportBackup" type="file" accept="application/json,.json"><div id="v14BackupPreview" aria-live="polite"></div>');
+    $("v14ExportBackup").onclick=()=>{const payload={app:"Jade Dynasty Mahjong",version:10,exportedAt:new Date().toISOString(),profile,profiles:v13ProfileSlots()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="jade-dynasty-v14-backup-"+localDate()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+    $("v14ImportBackup").onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const out=$("v14BackupPreview");if(file.size>5*1024*1024){out.textContent="Backup exceeds the 5 MB safety limit.";return}const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(d.app!=="Jade Dynasty Mahjong"||!d.profile||typeof d.profile!=="object"||Array.isArray(d.profile)||!Number.isInteger(d.version)||d.version<5||d.version>10)throw new Error("Choose a supported Jade Dynasty backup (versions 5–10).");if(d.profiles!==undefined&&(typeof d.profiles!=="object"||!d.profiles||Array.isArray(d.profiles)))throw new Error("Invalid profile slots.");const allowed=new Set(["wins","bestTime","totalScore","bestScore","dailyWins","xp","achievements","selectedSkin","coins","level200","campaignLevel","records","replays","questState","weekQuestState","avatar","loginClaim","loginStreak","coinSkins","spinClaim","resume","dailyStreak","dailyLast","bestTimedScore","environment","effects","motion","contrast","colorblind","haptics","survivalHints","tileScale","tutorialComplete","notifiedWins","lastPlayedAt","totalStars","levelStars","dailyResults","dailyResultDates","boardZoom","v12Theme","v12AcademyComplete","v12BossWins","v12LastBackupAt","dailyShieldAvailable","dailyShieldMonth","dailyShieldUsed","lastBoardAudit","v13CustomLayout","v13VaultDate","v13BossDate","v13Tournament","v13Theme","v13Texture","v13TileBack","v13Frame","v13SymbolAssist","v13FocusAssist","v13PlainLabels","v13Welcome","v14EditorCells","v14EditorRows","v14ChestDate","v14Weather","v14Ambience","v14PerfectDate"]);const safe={};allowed.forEach(k=>{if(k in d.profile)safe[k]=d.profile[k]});if(safe.v14EditorRows!==undefined){const rows=safe.v14EditorRows;if(!Array.isArray(rows)||rows.length>10||rows.some(r=>!Array.isArray(r)||r.length>12||r.some(c=>!Number.isInteger(c)||c<0||c>11)))throw new Error("Custom garden data is invalid.")}out.innerHTML='<p><strong>Backup ready.</strong> Version '+d.version+' · '+(safe.wins||0)+' wins · Campaign '+(safe.campaignLevel||safe.level200||1)+'/3000 · '+(safe.coins||0)+' coins.</p><button id="v14ConfirmRestore">Confirm restore</button><button id="v14CancelRestore">Cancel</button>'; $("v14CancelRestore").onclick=()=>out.textContent="Restore cancelled."; $("v14ConfirmRestore").onclick=()=>{profile={...profile,...safe};profile.achievements=Array.isArray(profile.achievements)?profile.achievements:[];profile.records=Array.isArray(profile.records)?profile.records.slice(-100):[];profile.replays=Array.isArray(profile.replays)?profile.replays.slice(-30):[];campaignLevel=Math.max(1,Math.min(3000,Number(profile.campaignLevel||profile.level200||1)));profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;if(d.profiles)localStorage.setItem(v13ProfileKey,JSON.stringify(d.profiles));saveProfile();refreshV3();refreshV4();out.textContent="Restore complete. Your local profile has been updated.";};}catch(err){out.textContent=err.message||"Could not read this backup."}};reader.onerror=()=>out.textContent="The selected file could not be read.";reader.readAsText(file)};
+  };
+  // Keep campaign data, challenge state and custom puzzles in normal local saves.
+  const v14OldSaveResume=saveResume;
+  saveResume=function(){v14OldSaveResume();if(profile.resume){profile.resume.v14Mode=gameMode;profile.resume.v14SpeedRemaining=v14SpeedRemaining;saveProfile()}};
+  const v14OldLoadResume=loadResume;
+  loadResume=function(){const ok=v14OldLoadResume();if(ok&&profile.resume){gameMode=profile.resume.v14Mode||gameMode;v14SpeedRemaining=Number(profile.resume.v14SpeedRemaining)||0}return ok};
+  if(profile.v14Weather)document.body.dataset.weather=profile.v14Weather;
   refreshV3();refreshV4();
 
 })();
