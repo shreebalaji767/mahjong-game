@@ -84,3 +84,13 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Daily completion history is retained in the local profile and reflected in the daily challenge summary.
 - If a move leaves no legal pair, the remaining tiles automatically receive a constructive solvable arrangement, so play does not dead-end.
 - Service-worker cache revision advanced to V7 so installed copies receive the updated interface.
+
+
+## V8 Mahjong Master Edition
+- Daily puzzle archive with a 28-day calendar and deterministic replay for previous dates.
+- Perfect-garden medals for clears completed without hints, shuffles or undo; combo milestones at five and ten matches.
+- Mastery summary tracks perfect clears, stars, best combo and perfect campaign levels.
+- Campaign realm cards show accumulated star totals.
+- Blocked tiles explain why they cannot currently be selected; tile entry and match feedback respect reduced-motion preferences.
+- Built-in reliability audit checks the three shipped layouts and the 500-level campaign's layout rotation. This is a structural audit, not a simulation of every complete game.
+- Offline service-worker cache revision advanced to V8.
