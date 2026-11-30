@@ -812,7 +812,7 @@
     v12OldShowSettings();
     const layoutSelect=$("layoutSelect");
     if(layoutSelect){
-      if(!layoutSelect.querySelector('option[value="dragon"]'))layoutSelect.insertAdjacentHTML("beforeend",'<option value="dragon">Dragon · 26 pairs</option><option value="pagoda">Pagoda · 22 pairs</option>');
+      if(!layoutSelect.querySelector('option[value="dragon"]'))layoutSelect.insertAdjacentHTML("beforeend",'<option value="dragon">Dragon · 22 pairs</option><option value="pagoda">Pagoda · 18 pairs</option>');
       layoutSelect.value=currentLayout;
     }
     const extra=modalExtra;
@@ -913,7 +913,7 @@
       modalContent.insertAdjacentHTML("beforeend","<p><strong>Dragon guardian defeated · +300 bonus coins.</strong></p>");
       v12BossActive=false;
     }
-    if(campaignMode&&campaignLevel>=1000)award("v12-campaign-1000");
+    if(campaignMode&&campaignLevel>=1000)award("v12-campaign-1000");if((profile.xp||0)>=8500)award("v12-collector");
   };
 
   // Replay theatre can browse all saved runs and inspect any move, not only the newest run.
@@ -968,7 +968,7 @@
       const snapshot=localStorage.getItem(v12RecoveryKey);if(!snapshot){openModal("Save recovery","↺","<p>No recovery snapshot is available on this device.</p>");return}
       const data=JSON.parse(snapshot);
       openModal("Save recovery","↺","<p>A local recovery snapshot was found. Restoring it will replace the current profile on this device.</p>","<p>"+(data.wins||0)+" wins · "+(data.coins||0)+" coins · Campaign "+(data.level200||1)+"/1000</p>","Restore snapshot");
-      modalAction.onclick=()=>{profile=Object.assign(profile,data);saveProfile();closeModal();showToast("Local recovery restored")};
+      modalAction.onclick=()=>{profile=Object.assign(profile,data);campaignLevel=Math.max(1,Math.min(1000,Number(profile.level200||profile.campaignLevel||1)));profile.campaignLevel=campaignLevel;saveProfile();refreshV3();refreshV4();closeModal();showToast("Local recovery restored")};
     }catch(_){openModal("Save recovery","↺","<p>The recovery snapshot could not be read. Use a downloaded JSON backup instead.</p>")}
   }
   const v12RecoveryButton=document.createElement("button");
@@ -986,8 +986,9 @@
     const stars=recent.reduce((n,d)=>n+((profile.dailyResults[d]||{}).stars||0),0);
     const byMonth={};
     days.forEach(d=>{const month=d.slice(0,7);byMonth[month]=(byMonth[month]||0)+1});
+    const weekly=profile.weekQuestState&&profile.weekQuestState.progress||{};
     const monthRows=Object.keys(byMonth).sort().slice(-6).map(m=>'<div class="v12-month-row"><span>'+m+'</span><strong>'+byMonth[m]+' daily clears</strong></div>').join("");
-    modalExtra.insertAdjacentHTML("beforeend",'<section class="v12-analytics"><strong>DAILY & MONTHLY PROGRESS</strong><p>Last 30 days: <b>'+clears+'</b> recorded daily clears · <b>'+stars+'</b> stars</p>'+monthRows+'<p>Records are calculated from this device’s saved daily results.</p></section>');
+    modalExtra.insertAdjacentHTML("beforeend",'<section class="v12-analytics"><strong>DAILY, WEEKLY & MONTHLY PROGRESS</strong><p>Last 30 days: <b>'+clears+'</b> recorded daily clears · <b>'+stars+'</b> stars · This week: <b>'+(weekly.pairs||0)+'</b> pairs and <b>'+(weekly.wins||0)+'</b> clears</p>'+monthRows+'<p>Records are calculated from this device’s saved daily results.</p></section>');
   };
 
   // Accessible interaction: explicit focus rings, shortcut guide, and visible tile-state text.
