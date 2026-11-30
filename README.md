@@ -129,7 +129,7 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Statistics add daily and monthly progress summaries using locally stored daily puzzle results.
 - Save Recovery keeps a secondary local profile snapshot and offers a manual restore flow. This is a same-browser/device safety copy, not cloud backup; use JSON Backup & Restore to move progress between devices.
 - Accessibility improvements include clearer keyboard focus, board labels and additional strategy guidance. Existing high-contrast, pattern-assisted tiles, reduced motion and touch support remain available.
-- Backup export is version 8; import continues to accept versions 5 through 8 and validates the profile before applying it.
+- Backup export is version 9; import accepts versions 5 through 9, validates the profile, and preserves V13 settings and local profile slots.
 - Offline service-worker cache revision advanced to V12.
 - No online leaderboard, cloud sync or online multiplayer is claimed; all profile data remains local to the browser.
 
@@ -143,7 +143,7 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Imperial Tournament is a weekly solo personal-score target, not a global leaderboard.
 - Imperial Vault adds 30 unlockable tile finishes, alongside the existing collection.
 - Tile Encyclopedia describes the tile families; Replay Analysis summarizes recorded completed moves. Replays do not contain rejected selections, so they cannot identify every mistake or calculate a true optimal-vs-played comparison.
-- Three local player profile slots, plus a rotating three-generation local integrity snapshot with checksum verification and a restore manager. These are browser-local safety features, not cloud backup; use JSON Backup & Restore to transfer progress.
+- Three local player profile slots, plus a rotating three-generation local integrity snapshot with checksum verification and a restore manager. Version 9 JSON backups can include the profile slots. These are browser-local safety features, not cloud backup.
 - Environment Studio adds seasonal palettes, table textures, tile-edge finishes and board-frame choices. Accessibility 2.0 adds tile-family symbol assistance, stronger focus outlines and plain-language labels; existing high contrast, reduced motion, tile zoom and keyboard support remain.
 - Board depth and shadow refinements are CSS presentation effects, not a WebGL/3D rendering engine.
 - Service-worker cache revision advanced to V13. The installable app remains static and offline-first.
