@@ -212,4 +212,80 @@
   const rememberedView=sessionStorage.getItem("jadeDynastyView");if(rememberedView==="game"){showGameScreen(false);if(paused)openModal("Game paused","Ⅱ","<p>Your saved game is still paused. Press Play to continue.</p>","","Play");modalAction.onclick=()=>{paused=false;if(started&&!timer)startTimer();$("pauseButton").innerHTML="<span>Ⅱ</span> Pause";closeModal()}}else{showLandingScreen()}
   if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
   window.addEventListener("beforeunload",saveResume);
+}
+  // V7: board clarity, match feedback, daily records and completion ratings.
+  const v7UpdateStats = updateStats;
+  updateStats = function(){
+    v7UpdateStats();
+    const active = tiles.filter(t=>!t.removed);
+    const free = active.filter(t=>isFree(t));
+    const pairs = freePairs();
+    const freeNode=$("freeTileCount"),pairNode=$("freePairCount"),ratingNode=$("runRating");
+    if(freeNode)freeNode.textContent=String(free.length);
+    if(pairNode)pairNode.textContent=String(pairs.length);
+    if(ratingNode)ratingNode.textContent=starGlyphs(ratingFor(score,tiles.length/2));
+    const dailyNode=$("dailyRecordStatus");
+    if(dailyNode){
+      const today=localDate(),rec=(profile.dailyResults||{})[today];
+      dailyNode.textContent=daily?(rec?"Daily garden · "+rec.stars+" star clear · "+rec.score+" points":"Daily garden · today’s completion is not yet recorded"):"Daily garden · completion records stay on this device";
+    }
+  };
+  function starGlyphs(n){return "★".repeat(n)+"☆".repeat(3-n)}
+  function ratingFor(points,totalPairs){
+    const ratio=totalPairs?points/totalPairs:0;
+    return ratio>=190?3:ratio>=125?2:1;
+  }
+  const v7Choose=choose;
+  choose=function(id){
+    const before=tiles.filter(t=>!t.removed).length;
+    v7Choose(id);
+    const after=tiles.filter(t=>!t.removed).length;
+    if(after<before){
+      board.classList.remove("v7-clear-pulse");
+      void board.offsetWidth;
+      board.classList.add("v7-clear-pulse");
+      if(after>0&&!freePairs().length){
+        shuffleRemaining();
+        showToast("No open matches · Remaining tiles rearranged into a solvable garden");
+      }
+    }
+    updateStats();
+  };
+  const v7Shuffle=shuffleRemaining;
+  shuffleRemaining=function(){
+    v7Shuffle();
+    showToast("Garden refreshed · A legal path is available");
+  };
+  const v7Win=win;
+  win=function(){
+    const levelAtClear=campaignLevel;
+    const stars=ratingFor(score,tiles.length/2);
+    const reward=[0,30,70,120][stars];
+    profile.coins=(profile.coins||0)+reward;
+    profile.totalStars=(profile.totalStars||0)+stars;
+    profile.levelStars=profile.levelStars||{};
+    if(campaignMode)profile.levelStars[levelAtClear]=Math.max(profile.levelStars[levelAtClear]||0,stars);
+    profile.dailyResults=profile.dailyResults||{};
+    if(daily){
+      const today=localDate();
+      profile.dailyResults[today]={stars,score,elapsed,layout:currentLayout};
+      profile.dailyResultDates=Object.keys(profile.dailyResults).sort().slice(-90);
+    }
+    v7Win();
+    modalContent.insertAdjacentHTML("beforeend",'<p class="v7-clear-reward"><strong>'+starGlyphs(stars)+' · '+stars+' star clear</strong><br>+'+reward+' coins · '+(campaignMode?"Garden "+levelAtClear+" rating saved":"Your personal rating saved")+'</p>');
+    refreshV5();
+    showToast(stars+" star clear · "+reward+" coins earned");
+    updateStats();
+  };
+  const v7Progress=updateProgress;
+  updateProgress=function(){
+    v7Progress();
+    const dailyNode=$("dailyDate");
+    if(dailyNode){
+      const days=Object.keys(profile.dailyResults||{}).length;
+      dailyNode.textContent=new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · "+days+" daily clears recorded";
+    }
+  };
+  $("dailyMode").addEventListener("contextmenu",event=>event.preventDefault());
+  updateStats();
 })();
