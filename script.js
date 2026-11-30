@@ -1070,7 +1070,7 @@
     $("v13PlayPreset").onclick=()=>{const p=v13Presets.find(x=>x.id===$("v13Preset").value);layouts.custom={label:"CUSTOM · "+p.name.toUpperCase(),rows:p.rows.map(r=>r.slice())};profile.v13CustomLayout=p.id;saveProfile();gameMode="custom";campaignMode=false;makeGame({layout:"custom",keepMode:true});setMessage("Your custom garden is ready · "+p.name);};
   }
   // Bounded solver: returns a concrete legal removal path or an honest search-limit result.
-  function v13Solve(list=tiles,nodeLimit=45000){
+  function v13Solve(list=tiles,nodeLimit=5000){
     let nodes=0;const memo=new Set();
     const keyOf=a=>a.map(t=>t.removed?"1":"0").join("");
     function visit(state,path){
@@ -1095,7 +1095,7 @@
   // New challenge variants share the normal board lifecycle and remain local.
   let v13Mode="classic",v13MismatchCount=0,v13MoveLimit=0,v13HintUsed=false;
   function v13StartMode(mode){
-    v13Mode=mode;gameMode=mode;campaignMode=false;timedMode=false;v13MismatchCount=0;v13HintUsed=false;
+    v13Mode=mode;gameMode=mode;campaignMode=false;timedMode=false;v12BossActive=false;v13MismatchCount=0;v13HintUsed=false;
     difficulty=mode==="nohint"||mode==="limited"?"grandmaster":"expert";
     v13MoveLimit=mode==="limited"?Math.max(24,Math.floor((positions().length/2)*1.5)):0;
     makeGame({layout:mode==="dailyboss"?"dragon":mode==="survival"? "tiger":"classic",keepMode:true});
@@ -1104,12 +1104,19 @@
     if(mode==="survival")setMessage("Survival challenge · Three mismatches end the run.");
     if(mode==="dailyboss")setMessage("Daily boss garden · Dragon formation · One attempt per day is tracked locally.");
   }
+  const v13RewardWin=win;
+  win=function(){
+    const modeAtWin=v13Mode;
+    v13RewardWin();
+    if(modeAtWin==="dailyboss"){profile.v13BossDate=localDate();profile.coins=(profile.coins||0)+300;profile.xp=(profile.xp||0)+100;modalContent.insertAdjacentHTML("beforeend","<p><strong>Daily Dragon reward:</strong> +300 coins · +100 XP.</p>");saveProfile()}
+    if(modeAtWin==="tournament"){const week=weekKey(),old=profile.v13Tournament&&profile.v13Tournament.week===week?profile.v13Tournament.best||0:0;profile.v13Tournament={week,best:Math.max(old,score)};modalContent.insertAdjacentHTML("beforeend","<p><strong>Weekly personal best:</strong> "+profile.v13Tournament.best+" points.</p>");saveProfile()}
+  };
   const v13OldChoose=choose;
   choose=function(id){
     const before=tiles.filter(t=>t.removed).length,prior=selected,target=tiles.find(t=>t.id===id);
     const mismatch=!!(prior&&target&&prior.id!==target.id&&prior.face!==target.face);
     v13OldChoose(id);
-    if(mismatch&&v13Mode==="survival"){v13MismatchCount++;if(v13MismatchCount>=3){if(timer)clearInterval(timer);timer=null;profile.resume=null;saveProfile();openModal("Survival ended","盾","<p>Three mismatches ended this run. "+(tiles.length-tiles.filter(t=>t.removed).length)/2+" pairs remain.</p>");}}
+    if(mismatch&&v13Mode==="dailyboss"){v13MismatchCount++;if(v13MismatchCount>2){if(timer)clearInterval(timer);timer=null;profile.resume=null;saveProfile();openModal("Daily boss escaped","龍","<p>The Dragon garden allows two mismatches. Try again tomorrow.</p>");}}
     if(tiles.filter(t=>t.removed).length>before&&v13Mode==="limited"){
       v13MoveLimit--;setMessage("Limited-move challenge · "+v13MoveLimit+" moves remaining.");
       if(v13MoveLimit<0){if(timer)clearInterval(timer);timer=null;openModal("Move limit reached","⌛","<p>The move allowance has expired. Try a new limited-move garden.</p>")}
