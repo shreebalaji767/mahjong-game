@@ -245,3 +245,15 @@ body[data-contrast="high"] .mode-card,body[data-contrast="high"] .feature-card,b
 .v9-solver-highlight{position:relative!important;z-index:10!important;outline:3px solid #f0d99e!important;outline-offset:3px!important;filter:drop-shadow(0 0 13px #f0d99e)!important;transform:translateY(-3px)}
 #v9SolutionButton{border-color:#d8b87588;color:#f0d99e}
 @media(prefers-reduced-motion:reduce){.v9-solver-highlight{transform:none}}
+
+
+/* V9.1 rare collections, unlockable frames and progress analytics */
+.tile.skin-celestial{border-color:#a7d8e8!important;background:linear-gradient(145deg,#f4fbff,#d4eaf4)!important;box-shadow:0 3px 0 #79aebe,0 7px 14px #001b2b55!important}
+.tile.skin-celestial .tile-symbol{color:#24677b}
+.tile.skin-phoenix{border-color:#e6a35d!important;background:linear-gradient(145deg,#fff3df,#f2c38d)!important;box-shadow:0 3px 0 #c37b3d,0 7px 14px #32130666!important}
+.tile.skin-phoenix .tile-symbol{color:#8a3e1e}
+.board-frame.v9-frame-imperial{border:3px double #e5c878;box-shadow:inset 0 0 0 5px #8b6b36,0 0 0 2px #d8b87555,0 18px 50px #0008}
+.board-frame.v9-frame-moonlit{border:3px solid #9ebbd8;box-shadow:inset 0 0 0 5px #334c70,0 0 0 2px #9ebbd855,0 18px 50px #0008}
+.v9-progress-track{height:5px;margin:-5px 0 10px;overflow:hidden;border-radius:8px;background:#ffffff16}
+.v9-progress-track span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#8da98e,#f0d99e)}
+.v9-unlock-note{display:block;margin:7px 0 12px;color:#9eb3a5;font-size:9px;line-height:1.5}
