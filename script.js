@@ -33,7 +33,7 @@
   function updateProgress(){const wins=profile.wins||0;$("winsCount").textContent=wins;$("winProgress").style.width=Math.min(100,wins/20*100)+"%";$("bestTime").textContent=profile.bestTime?"Best time "+formatTime(profile.bestTime):"Best time —";$("dailyDate").textContent=new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · one a day"}
   function render(){board.innerHTML="";tiles.filter(t=>!t.removed).sort((a,b)=>a.row-b.row||a.col-b.col).forEach(tile=>{const free=isFree(tile),button=document.createElement("button");button.type="button";button.className="tile skin-"+(profile.selectedSkin||"classic")+(!free?" blocked":"")+(selected&&selected.id===tile.id?" selected":"");button.dataset.id=tile.id;button.disabled=!free;button.setAttribute("aria-label",(free?"Free ":"Blocked ")+tile.label+" tile "+tile.face);button.innerHTML='<span class="tile-face"><span class="tile-symbol">'+tile.face+'</span><span class="tile-sub">'+tile.label+'</span></span>';button.addEventListener("click",()=>choose(tile.id));button.style.gridColumn=String(tile.col+1);button.style.gridRow=String(tile.row+1);board.appendChild(button)});updateStats()}
   function playTone(freq,duration){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type="sine";g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(_){}}
-  function choose(id){const tile=tiles.find(t=>t.id===id);if(!tile||!isFree(tile))return;if(!started){started=true;startTimer()}if(!selected){selected=tile;render();setMessage("Now choose its matching tile.");return}if(selected.id===tile.id){selected=null;render();setMessage("Tile deselected.");return}if(selected.face===tile.face){history.push({ids:[selected.id,tile.id],score,streak,bestStreak,moveCount});selected.removed=true;tile.removed=true;selected=null;score+=Math.round((100+streak*25)*({easy:1,standard:1.25,expert:1.5}[difficulty]));streak++;bestStreak=Math.max(bestStreak,streak);moveCount++;render();setMessage(streak>2?"Beautiful rhythm — "+streak+" matches in a row!":"A perfect match. The garden is in balance.");if(soundOn)playTone(660,.09);saveResume();if(tiles.every(t=>t.removed))win();else if(!freePairs().length)setMessage("No open matching pair. Use Shuffle to refresh the remaining tiles.");}else{const previous=selected;selected=tile;streak=0;render();setMessage("Those tiles do not match. Try another pair.");if(soundOn)playTone(180,.07);const old=board.querySelector('[data-id="'+previous.id+'"]');if(old)old.classList.add("hinted")}}
+  function choose(id){const tile=tiles.find(t=>t.id===id);if(!tile||!isFree(tile))return;if(!started){started=true;startTimer()}if(!selected){selected=tile;render();setMessage("Now choose its matching tile.");return}if(selected.id===tile.id){selected=null;render();setMessage("Tile deselected.");return}if(selected.face===tile.face){history.push({ids:[selected.id,tile.id],score,streak,bestStreak,moveCount});selected.removed=true;tile.removed=true;selected=null;score+=Math.round((100+streak*25)*({easy:1,standard:1.25,expert:1.5,grandmaster:2}[difficulty]||1));streak++;bestStreak=Math.max(bestStreak,streak);moveCount++;render();setMessage(streak>2?"Beautiful rhythm — "+streak+" matches in a row!":"A perfect match. The garden is in balance.");if(soundOn)playTone(660,.09);saveResume();if(tiles.every(t=>t.removed))win();else if(!freePairs().length)setMessage("No open matching pair. Use Shuffle to refresh the remaining tiles.");}else{const previous=selected;selected=tile;streak=0;render();setMessage("Those tiles do not match. Try another pair.");if(soundOn)playTone(180,.07);const old=board.querySelector('[data-id="'+previous.id+'"]');if(old)old.classList.add("hinted")}}
   function undo(){const m=history.pop();if(!m)return;m.ids.forEach(id=>{const t=tiles.find(x=>x.id===id);if(t)t.removed=false});score=m.score;streak=m.streak;bestStreak=m.bestStreak;moveCount=m.moveCount;selected=null;render();setMessage("Previous match restored.");saveResume();}
   function hint(){const pairs=freePairs();if(!pairs.length){setMessage("No matching free pair. Try Shuffle.");return}const pair=pairs[Math.floor(Math.random()*pairs.length)];render();pair.forEach(t=>{const el=board.querySelector('[data-id="'+t.id+'"]');if(el)el.classList.add("hinted")});setMessage("Look for the two glowing tiles.");}
   // Build a guaranteed-clear face assignment: repeatedly pair two currently free
@@ -377,6 +377,148 @@
   v8ArchiveCard.innerHTML='<span class="feature-symbol">日</span><span><strong>Daily puzzle calendar</strong><small>Review results and replay the last 28 days</small></span><b>↗</b>';
   if(v8FeaturePanel)v8FeaturePanel.insertBefore(v8ArchiveCard,v8FeaturePanel.firstChild);
   v8ArchiveCard.addEventListener("click",showDailyArchive);
+  updateStats();
+
+
+  // V9 Grandmaster systems: difficulty records, live solver, medals and weekly personal challenge.
+  let v9WeeklyMode=!!(profile.resume&&profile.resume.v9WeeklyMode);
+  const v9DifficultyNames={easy:"Beginner",standard:"Expert",expert:"Master",grandmaster:"Grandmaster"};
+  const v9DifficultyMultipliers={easy:1,standard:1.25,expert:1.5,grandmaster:2};
+  const v9OriginalMake=makeGame;
+  makeGame=function(opts={}){
+    if(opts.difficulty)difficulty=opts.difficulty;
+    v9WeeklyMode=!!opts.weekly;
+    v9OriginalMake(opts);
+    if(profile.resume){profile.resume.v9WeeklyMode=v9WeeklyMode;profile.resume.difficulty=difficulty;safeWrite(profile)}
+  };
+  const v9OriginalSave=saveResume;
+  saveResume=function(){v9OriginalSave();if(profile.resume){profile.resume.v9WeeklyMode=v9WeeklyMode;profile.resume.difficulty=difficulty;safeWrite(profile)}};
+  const v9OriginalLoad=loadResume;
+  loadResume=function(){const ok=v9OriginalLoad();if(ok){v9WeeklyMode=!!(profile.resume&&profile.resume.v9WeeklyMode);difficulty=profile.resume&&profile.resume.difficulty||difficulty}return ok};
+
+  // A bounded backtracking solver works from the live board, not from a stored answer.
+  function v9FindSolution(){
+    const active=tiles.filter(t=>!t.removed),n=active.length;
+    if(!n)return [];
+    if(n%2)return null;
+    const at=new Map(),groups=new Map();
+    active.forEach((t,i)=>{at.set(t.row+","+t.col,i);if(!groups.has(t.face))groups.set(t.face,[]);groups.get(t.face).push(i)});
+    const left=active.map(t=>at.get(t.row+","+(t.col-1))),right=active.map(t=>at.get(t.row+","+(t.col+1)));
+    const full=(1n<<BigInt(n))-1n,memo=new Set();let visited=0;
+    function free(i,mask){const l=left[i],r=right[i];return (l===undefined||l===undefined?true:(mask&(1n<<BigInt(l)))===0n)||(r===undefined||(mask&(1n<<BigInt(r)))===0n)}
+    function walk(mask){
+      if(mask===0n)return [];
+      if(++visited>45000)return null;
+      const key=mask.toString();if(memo.has(key))return null;
+      const candidates=[];
+      for(const ids of groups.values()){
+        const remain=ids.filter(i=>(mask&(1n<<BigInt(i)))!==0n);
+        if(remain.length<2)continue;
+        const open=remain.filter(i=>free(i,mask));
+        for(let a=0;a<open.length;a++)for(let b=a+1;b<open.length;b++)candidates.push([open[a],open[b]]);
+      }
+      candidates.sort((a,b)=>{const fa=Number(left[a[0]]!==undefined)+Number(right[a[0]]!==undefined)+Number(left[a[1]]!==undefined)+Number(right[a[1]]!==undefined);const fb=Number(left[b[0]]!==undefined)+Number(right[b[0]]!==undefined)+Number(left[b[1]]!==undefined)+Number(right[b[1]]!==undefined);return fb-fa});
+      for(const pair of candidates){
+        const next=mask&~(1n<<BigInt(pair[0]))&~(1n<<BigInt(pair[1]));
+        const rest=walk(next);if(rest)return [pair,...rest];
+      }
+      memo.add(key);return null;
+    }
+    const answer=walk(full);
+    return answer?answer.map(pair=>pair.map(i=>active[i].id)):null;
+  }
+  function v9ExplainTilePair(ids){
+    const pair=ids.map(id=>tiles.find(t=>t.id===id));
+    if(pair.some(t=>!t))return "The board has changed. Find a fresh move.";
+    return pair.map(t=>{const l=tiles.some(o=>!o.removed&&o.id!==t.id&&o.row===t.row&&o.col===t.col-1),r=tiles.some(o=>!o.removed&&o.id!==t.id&&o.row===t.row&&o.col===t.col+1);return t.face+" is open on the "+(!l&&!r?"left and right":!l?"left":!r?"right":"available side")+"."}).join(" ");
+  }
+  function v9ShowSolution(){
+    const extra='<div class="v9-solver-card"><strong>LIVE SOLUTION GUIDE</strong><p id="v9SolverText">The solver checks the remaining board and finds a legal sequence without changing your tiles.</p><button id="v9SolverNext">Find next safe pair</button></div>';
+    openModal("Grandmaster solution guide","⌘","<p>Find a complete legal route from the current position. The guide only highlights moves; it never plays or removes tiles for you.</p>",extra,"Close");
+    $("v9SolverNext").addEventListener("click",()=>{
+      const solution=v9FindSolution(),note=$("v9SolverText");
+      board.querySelectorAll(".tile.v9-solver-highlight").forEach(el=>el.classList.remove("v9-solver-highlight"));
+      if(!solution){note.textContent="No complete route was found within the solver's search limit. Use the existing Shuffle recovery to create a fresh solvable arrangement.";return}
+      if(!solution.length){note.textContent="The garden is already clear.";return}
+      const ids=solution[0];
+      ids.forEach(id=>{const el=board.querySelector('[data-id="'+id+'"]');if(el)el.classList.add("v9-solver-highlight")});
+      note.textContent="Safe next pair: "+v9ExplainTilePair(ids)+" The two highlighted tiles match. Clear them, then ask for the next move.";
+      setMessage("Solution guide: highlighted a verified legal matching pair.");
+    });
+  }
+  const v9OldSettings=showSettings;
+  showSettings=function(){
+    v9OldSettings();
+    const select=$("difficultySelect");
+    if(select&&!select.querySelector('option[value="grandmaster"]'))select.insertAdjacentHTML("beforeend",'<option value="grandmaster">Grandmaster · ×2.0</option>');
+    if(select)select.value=difficulty;
+    const extra=$("modalExtra");
+    if(extra&&!$("v9MotionSpeed")){
+      extra.insertAdjacentHTML("beforeend",'<label for="v9MotionSpeed">ANIMATION SPEED</label><select id="v9MotionSpeed"><option value="0.7">Relaxed · 70%</option><option value="1">Standard · 100%</option><option value="1.4">Swift · 140%</option></select>');
+      $("v9MotionSpeed").value=String(profile.motionSpeed||1);
+      $("v9MotionSpeed").addEventListener("change",()=>{profile.motionSpeed=Number($("v9MotionSpeed").value);document.documentElement.style.setProperty("--v9-motion-duration",(.22/profile.motionSpeed)+"s");saveProfile()});
+    }
+  };
+  document.documentElement.style.setProperty("--v9-motion-duration",(.22/(profile.motionSpeed||1))+"s");
+  const v9OldWin=win;
+  win=function(){
+    const modeDifficulty=difficulty,clean=(v8Run.hints||0)===0&&(v8Run.shuffles||0)===0&&(v8Run.undos||0)===0;
+    const beforeScore=score,beforeTime=elapsed,stars=ratingFor(score,Math.max(1,tiles.length/2));
+    profile.difficultyRecords=profile.difficultyRecords||{};
+    const rec=profile.difficultyRecords[modeDifficulty]||{wins:0,bestScore:0,bestTime:0,totalScore:0};
+    rec.wins++;rec.bestScore=Math.max(rec.bestScore||0,beforeScore);rec.bestTime=rec.bestTime?Math.min(rec.bestTime,beforeTime):beforeTime;rec.totalScore=(rec.totalScore||0)+beforeScore;
+    profile.difficultyRecords[modeDifficulty]=rec;
+    const medal=clean&&stars===3?"PLATINUM":stars===3?"GOLD":stars===2?"SILVER":"BRONZE";
+    profile.v9Medals=profile.v9Medals||{PLATINUM:0,GOLD:0,SILVER:0,BRONZE:0};
+    profile.v9Medals[medal]=(profile.v9Medals[medal]||0)+1;
+    if(clean&&campaignMode){profile.grandmasterCampaignTrophies=profile.grandmasterCampaignTrophies||[];if(modeDifficulty==="grandmaster"&&!profile.grandmasterCampaignTrophies.includes(campaignLevel))profile.grandmasterCampaignTrophies.push(campaignLevel)}
+    v9OldWin();
+    modalContent.insertAdjacentHTML("beforeend",'<div class="v9-medal"><strong>✦ '+medal+' MEDAL ✦</strong><p>'+v9DifficultyNames[modeDifficulty]+' · ×'+v9DifficultyMultipliers[modeDifficulty]+'</p><small>'+(clean?"Clean run · no hints, shuffles or undo":"Run recorded · medal tier based on your star rating")+'</small></div>');
+    if(v9WeeklyMode){
+      const week=weekKey(),target=Math.max(1000,Math.round((profile.bestScore||1500)*1.1));
+      profile.v9WeeklyResults=profile.v9WeeklyResults||{};
+      const prior=profile.v9WeeklyResults[week]||0;
+      profile.v9WeeklyResults[week]=Math.max(prior,beforeScore);
+      if(beforeScore>=target&&prior<target){profile.coins=(profile.coins||0)+200;modalContent.insertAdjacentHTML("beforeend",'<p class="v9-medal"><strong>WEEKLY PERSONAL BEST BEATEN</strong><br>+200 coins · Your local challenge is complete.</p>')}
+      saveProfile();
+    }
+    saveProfile();
+  };
+  const v9OldStats=showStats;
+  showStats=function(){
+    v9OldStats();
+    const rows=["easy","standard","expert","grandmaster"].map(k=>{const r=(profile.difficultyRecords||{})[k]||{};return "<p><strong>"+v9DifficultyNames[k]+"</strong> · "+(r.wins||0)+" wins · best "+(r.bestScore||0)+" · average "+(r.wins?Math.round(r.totalScore/r.wins):0)+" · "+(r.bestTime?formatTime(r.bestTime):"—")+"</p>"}).join("");
+    const medals=profile.v9Medals||{};
+    modalExtra.insertAdjacentHTML("beforeend",'<div class="v9-stats"><strong>DIFFICULTY RECORDS</strong>'+rows+'<strong>MEDAL COLLECTION</strong><p>Platinum '+(medals.PLATINUM||0)+' · Gold '+(medals.GOLD||0)+' · Silver '+(medals.SILVER||0)+' · Bronze '+(medals.BRONZE||0)+'</p><p>Grandmaster perfect campaign trophies: '+((profile.grandmasterCampaignTrophies||[]).length)+'</p></div>');
+  };
+  function v9StartWeekly(){
+    const target=Math.max(1000,Math.round((profile.bestScore||1500)*1.1)),week=weekKey(),best=(profile.v9WeeklyResults||{})[week]||0;
+    difficulty="grandmaster";makeGame({layout:"classic",weekly:true,difficulty:"grandmaster"});
+    setMessage("Weekly personal challenge · Grandmaster · Beat "+target+" points. Current weekly best: "+best+".");
+    showToast("Weekly challenge started · Local personal-best target "+target);
+  }
+  function v9WeeklyCard(){
+    const target=Math.max(1000,Math.round((profile.bestScore||1500)*1.1)),week=weekKey(),best=(profile.v9WeeklyResults||{})[week]||0;
+    const card=document.createElement("button");card.id="v9WeeklyChallenge";card.className="feature-card";
+    card.innerHTML='<span class="feature-symbol">♛</span><span><strong>Weekly Grandmaster challenge</strong><small>Beat '+target+' points · This week: '+best+'</small></span><b>↗</b>';
+    const panel=document.querySelector(".feature-panel");if(panel)panel.appendChild(card);card.addEventListener("click",v9StartWeekly);
+  }
+  function v9ThirtyDayArchive(){
+    const today=v8RealLocalDate(),records=profile.dailyResults||{},wins=profile.dailyWins||[];let html='<div class="v8-calendar">';
+    for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=v8DateString(d),record=records[key];html+='<button class="v8-day '+(key===today?"today ":"")+(record||wins.includes(key)?"completed":"")+'" data-day="'+key+'" aria-label="'+key+(record?", "+record.stars+" star completion":"")+'"><small>'+d.toLocaleDateString(undefined,{weekday:"short"})+'</small><strong>'+d.getDate()+'</strong><span>'+(record?"★".repeat(record.stars):wins.includes(key)?"✓":"·")+'</span></button>'}
+    html+='</div><p class="v8-calendar-note">30-day daily puzzle calendar. Choose a date to replay its deterministic garden; results remain on this device.</p>';
+    openModal("Daily puzzle archive","日","<p><strong>30-day calendar</strong> · Completed days show their saved star rating.</p>",html,"Close");
+    modalExtra.querySelectorAll("[data-day]").forEach(button=>button.addEventListener("click",()=>{v8DailyReplayDate=button.dataset.day;v8ArchiveReplayPending=true;makeGame({layout:"classic",isDaily:true,showGame:true});setMessage("Daily replay · "+button.dataset.day)}));
+  }
+  const v9OldProfile=showProfile;
+  showProfile=function(){v9OldProfile();modalExtra.insertAdjacentHTML("beforeend",'<button id="v9SolutionGuide">Open live solution guide</button>');$("v9SolutionGuide").addEventListener("click",v9ShowSolution)};
+  const v9OldHelp=showHelp;
+  showHelp=function(){v9OldHelp();modalContent.insertAdjacentHTML("beforeend","<p><strong>Grandmaster:</strong> ×2 scoring. The live solution guide searches the remaining board and highlights a legal next pair. The weekly challenge is a local personal-best target, not an online tournament.</p>")};
+  const v9SolutionButton=document.createElement("button");
+  v9SolutionButton.id="v9SolutionButton";v9SolutionButton.className="tool-button";v9SolutionButton.type="button";v9SolutionButton.textContent="⌘ Solve guide";v9SolutionButton.addEventListener("click",v9ShowSolution);
+  const v9Toolbar=document.querySelector(".toolbar-actions");if(v9Toolbar)v9Toolbar.insertBefore(v9SolutionButton,v9Toolbar.querySelector("#hintButton"));
+  v9WeeklyCard();
+  const v9ArchiveCard=$("v8DailyArchiveCard");if(v9ArchiveCard){v9ArchiveCard.querySelector("small").textContent="Review results and replay the last 30 days";v9ArchiveCard.removeEventListener("click",showDailyArchive);v9ArchiveCard.addEventListener("click",v9ThirtyDayArchive)}
   updateStats();
 
 })();
