@@ -1322,6 +1322,11 @@
     }
     if(mode==="v14perfect"&&profile.v14PerfectDate!==localDate()){profile.v14PerfectDate=localDate();profile.coins=(profile.coins||0)+200;modalContent.insertAdjacentHTML("beforeend","<p><strong>Perfect Clear reward:</strong> +200 coins.</p>");saveProfile()}
     if(mode==="v14speed"){if(v14SpeedClock)clearInterval(v14SpeedClock);v14SpeedClock=null;modalContent.insertAdjacentHTML("beforeend","<p><strong>Five-minute speed run complete.</strong> Final score: "+score+".</p>");}
+    if(mode==="v14bracket"&&profile.v14Bracket){
+      const result=v14BracketRecord(score,elapsed);
+      if(result&&result.champion){modalContent.insertAdjacentHTML("beforeend","<p><strong>Local tournament champion:</strong> "+result.champion.replace(/[&<>"]/g,"")+". The bracket is saved in your local tournament history.</p>");modalAction.textContent="View tournament";modalAction.onclick=()=>v14TournamentBracket()}
+      else if(result){modalContent.insertAdjacentHTML("beforeend","<p><strong>"+result.round+" round complete.</strong> Next seat: "+result.next.replace(/[&<>"]/g,"")+".</p>");modalAction.textContent="Start next seat";modalAction.onclick=()=>v14BracketStartGame()}
+    }
     if(mode==="dailyboss"&&profile.v14BossRunDate===localDate()){
       const stage=Number(profile.v14BossStage)||1;
       if(stage<3){modalContent.insertAdjacentHTML("beforeend","<p><strong>Daily Dragon stage "+stage+" of 3 cleared.</strong> The next garden is ready when you are.</p>");modalAction.textContent="Continue to stage "+(stage+1);modalAction.onclick=()=>{profile.v14BossStage=stage+1;saveProfile();v13StartMode("dailyboss");gameMode="dailyboss";setMessage("Daily Dragon boss · Stage "+(stage+1)+" of 3.")}}
@@ -1420,6 +1425,27 @@
     openModal("Imperial achievement hall","🏅","<p>"+earned.length+" achievement records unlocked.</p>","<ul class=\"v14-achievements\">"+list+"</ul>");
   }
   function v14Museum(){openModal("Imperial museum","🏛","<p>Explore your collection of "+skinCatalog.length+" tile finishes and "+Object.keys(layouts).length+" board formations.</p><p>Unlocked tile finishes: "+skinCatalog.filter(s=>(profile.xp||0)>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+"</p><p>Recorded replays: "+(profile.replays||[]).length+" · Saved custom formation: "+(profile.v14EditorRows?"Yes":"Not yet")+"</p>");}
+
+  function v14BracketStartGame(){const b=profile.v14Bracket;if(!b)return;const name=b.round==="semifinal"?b.players[b.index]:b.finalists[b.index];gameMode="v14bracket";campaignMode=false;timedMode=false;v13Mode="classic";makeGame({layout:"classic",keepMode:true});setMessage((b.round==="semifinal"?"Semifinal":"Final")+" · "+name+" is playing now. Complete the board to record the score.");}
+  function v14TournamentBracket(){
+    openModal("Local four-seat tournament","♜","<p>Run a six-game bracket on this device: two semifinals, then a final. Each participant takes a turn on the same device. Higher score wins; fastest clear breaks a tie.</p>",'<label for="v14PlayerA">PLAYER 1</label><input id="v14PlayerA" maxlength="24" value="Player 1"><label for="v14PlayerB">PLAYER 2</label><input id="v14PlayerB" maxlength="24" value="Player 2"><label for="v14PlayerC">PLAYER 3</label><input id="v14PlayerC" maxlength="24" value="Player 3"><label for="v14PlayerD">PLAYER 4</label><input id="v14PlayerD" maxlength="24" value="Player 4"><button id="v14BracketBegin">Begin tournament</button>');
+    $("v14BracketBegin").onclick=()=>{const names=["A","B","C","D"].map((k,i)=>$("v14Player"+k).value.trim()||"Player "+(i+1));profile.v14Bracket={players:names,round:"semifinal",index:0,semiScores:{},semiTimes:{},finalists:[],finalScores:[],finalTimes:[]};saveProfile();v14BracketStartGame()};
+  }
+  function v14BracketRecord(scoreNow,timeNow){
+    const b=profile.v14Bracket;if(!b)return;
+    if(b.round==="semifinal"){
+      b.semiScores[b.index]=scoreNow;b.semiTimes[b.index]=timeNow;
+      if(b.index===1||b.index===3){const start=b.index-1,a=b.semiScores[start],z=b.semiScores[start+1],at=b.semiTimes[start],zt=b.semiTimes[start+1],winner=(a>z||a===z&&at<=zt)?start:start+1;b.finalists.push(b.players[winner]);}
+      b.index++;
+      if(b.index<4){saveProfile();return {next:b.players[b.index],round:"semifinal"}}
+      b.round="final";b.index=0;saveProfile();return {next:b.finalists[0],round:"final"};
+    }
+    b.finalScores[b.index]=scoreNow;b.finalTimes[b.index]=timeNow;
+    if(b.index===0){b.index=1;saveProfile();return {next:b.finalists[1],round:"final"}}
+    const a=b.finalScores[0],z=b.finalScores[1],at=b.finalTimes[0],zt=b.finalTimes[1],winner=(a>z||a===z&&at<=zt)?0:1,champion=b.finalists[winner];
+    profile.v14TournamentHistory=Array.isArray(profile.v14TournamentHistory)?profile.v14TournamentHistory:[];profile.v14TournamentHistory.unshift({date:localDate(),champion,players:b.players.slice(),finalists:b.finalists.slice(),scores:b.finalScores.slice()});profile.v14TournamentHistory=profile.v14TournamentHistory.slice(0,20);profile.v14Bracket=null;saveProfile();return {champion};
+  }
+
   function v14AddFeature(id,title,sub,symbol,handler){v13AddFeature(id,title,sub,symbol,handler)}
   v14AddFeature("v14Creator","Garden creator","Place tiles and share puzzle codes","⌘",v14Creator);
   v14AddFeature("v14Intelligence","Puzzle intelligence","Search, rate and explain safe moves","◎",v14PuzzleIntelligence);
@@ -1428,6 +1454,7 @@
   v14AddFeature("v14Chest","Mystery chest","A daily local reward","▣",v14MysteryChest);
   v14AddFeature("v14Achievements","Achievement hall","All milestones and collection goals","🏅",v14AchievementHall);
   v14AddFeature("v14Museum","Imperial museum","Your tiles, formations and records","🏛",v14Museum);
+  v14AddFeature("v14Bracket","Local tournament bracket","Four seats · semifinals and final","♜",v14TournamentBracket);
   v14AddFeature("v14Replay","Replay theatre 2.0","Step through recorded moves","▶",showReplay);
   const v14ModesButton=$("exploreModesButton");
   if(v14ModesButton){const parent=$("landingMore")||v14ModesButton.parentElement;const holder=document.createElement("div");holder.className="v14-mode-grid";holder.innerHTML='<button class="feature-card" id="v14Speed"><span class="feature-symbol">⌛</span><span><strong>Five-minute speed</strong><small>Clear a garden before time runs out</small></span><b>↗</b></button><button class="feature-card" id="v14Perfect"><span class="feature-symbol">✦</span><span><strong>Perfect clear</strong><small>No hints, undo or shuffle</small></span><b>↗</b></button><button class="feature-card" id="v14Endless"><span class="feature-symbol">∞</span><span><strong>Endless journey</strong><small>Continue through garden stages</small></span><b>↗</b></button><button class="feature-card" id="v14Survival"><span class="feature-symbol">盾</span><span><strong>Imperial survival</strong><small>Three mismatches end the run</small></span><b>↗</b></button><button class="feature-card" id="v14Daily"><span class="feature-symbol">龍</span><span><strong>Daily multi-stage boss</strong><small>Dragon garden challenge</small></span><b>↗</b></button><button class="feature-card" id="v14Random"><span class="feature-symbol">骰</span><span><strong>Random garden</strong><small>A fresh formation every run</small></span><b>↗</b></button>';parent.appendChild(holder);
