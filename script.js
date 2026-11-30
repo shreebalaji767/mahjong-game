@@ -473,13 +473,14 @@
     profile.v9Medals[medal]=(profile.v9Medals[medal]||0)+1;
     if(clean&&campaignMode){profile.grandmasterCampaignTrophies=profile.grandmasterCampaignTrophies||[];if(modeDifficulty==="grandmaster"&&!profile.grandmasterCampaignTrophies.includes(campaignLevel))profile.grandmasterCampaignTrophies.push(campaignLevel)}
     v9OldWin();
+    const finalScore=score;rec.bestScore=Math.max(rec.bestScore||0,finalScore);rec.totalScore+=(finalScore-beforeScore);profile.difficultyRecords[modeDifficulty]=rec;
     modalContent.insertAdjacentHTML("beforeend",'<div class="v9-medal"><strong>✦ '+medal+' MEDAL ✦</strong><p>'+v9DifficultyNames[modeDifficulty]+' · ×'+v9DifficultyMultipliers[modeDifficulty]+'</p><small>'+(clean?"Clean run · no hints, shuffles or undo":"Run recorded · medal tier based on your star rating")+'</small></div>');
     if(v9WeeklyMode){
       const week=weekKey(),target=v9WeeklyTarget(week);
       profile.v9WeeklyResults=profile.v9WeeklyResults||{};
       const prior=profile.v9WeeklyResults[week]||0;
-      profile.v9WeeklyResults[week]=Math.max(prior,beforeScore);
-      if(beforeScore>=target&&prior<target){profile.coins=(profile.coins||0)+200;modalContent.insertAdjacentHTML("beforeend",'<p class="v9-medal"><strong>WEEKLY PERSONAL BEST BEATEN</strong><br>+200 coins · Your local challenge is complete.</p>')}
+      profile.v9WeeklyResults[week]=Math.max(prior,finalScore);
+      if(finalScore>=target&&prior<target){profile.coins=(profile.coins||0)+200;modalContent.insertAdjacentHTML("beforeend",'<p class="v9-medal"><strong>WEEKLY PERSONAL BEST BEATEN</strong><br>+200 coins · Your local challenge is complete.</p>')}
       saveProfile();
     }
     saveProfile();
