@@ -75,3 +75,12 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Tile size preference is applied on startup and can be changed in settings; high contrast, pattern-assisted tiles, reduced motion and optional haptics remain available.
 - Login calendar and backup preview/confirmation are available from Explore modes. Backup export uses version 7; restore accepts supported version 5, 6 and 7 backups and validates data before applying it.
 - Mobile controls reflow into a compact touch-friendly grid. The PWA cache version is refreshed for the new release.
+
+
+## V7 premium gameplay and reliability
+- Live board dashboard counts currently free tiles and legal matching pairs, with a three-star run rating.
+- Matching a pair triggers a restrained board-clear flourish; reduced-motion preferences disable the animation.
+- Finishing a board earns a one-to-three-star rating and a 30/70/120 coin reward. Campaign garden ratings and daily challenge results are saved locally.
+- Daily completion history is retained in the local profile and reflected in the daily challenge summary.
+- If a move leaves no legal pair, the remaining tiles automatically receive a constructive solvable arrangement, so play does not dead-end.
+- Service-worker cache revision advanced to V7 so installed copies receive the updated interface.
