@@ -459,3 +459,28 @@ body[data-frame="bamboo"] .board-frame{box-shadow:inset 0 0 0 4px #294a32,inset 
 @keyframes v13AmbientShift{0%{background-position:50% 0%,center}100%{background-position:50% 18%,center}}
 body[data-v13="imperial"]{background-size:120% 120%;animation:v13AmbientShift 28s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){body[data-v13="imperial"]{animation:none!important;background-size:cover}}
+
+
+/* V14 Grand Imperial Edition */
+.v14-mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:14px}
+.v14-editor-grid{display:grid;gap:4px;max-height:42vh;overflow:auto;padding:8px;border:1px solid #d8b87555;border-radius:5px;background:#061d1988}
+.v14-cell{min-width:0;aspect-ratio:1;border:1px solid #d8b87544;border-radius:3px;background:#ffffff08;color:#8c9c8e;font-size:clamp(10px,2vw,16px);cursor:pointer}
+.v14-cell.on{border-color:#e6c77d;background:linear-gradient(145deg,#e6c77d,#9b7538);color:#14251b;box-shadow:inset 0 1px #fff8,0 2px 4px #0006}
+.v14-replay-panel{margin:12px 0;padding:14px;border:1px solid #d8b87555;border-radius:5px;background:#ffffff08;line-height:1.7}
+.v14-replay-panel strong{color:var(--gold-bright)}
+.v14-replay-panel p{color:var(--muted);font-size:12px}
+.v14-chart{height:135px;display:flex;align-items:flex-end;gap:7px;padding:12px 8px 2px;border:1px solid #d8b87544;border-radius:5px;background:#ffffff06}
+.v14-stat-bar{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
+.v14-stat-bar span{width:100%;max-width:25px;min-height:3px;border-radius:3px 3px 0 0;background:linear-gradient(0deg,#8c6835,#f0d99e);box-shadow:0 0 10px #e8c77b33}
+.v14-stat-bar small{font-size:9px;color:var(--muted)}
+.v14-achievements{max-height:45vh;overflow:auto;padding-left:20px;line-height:1.9}
+.v14-achievements small{color:var(--muted)}
+body[data-weather="rain"]:after,body[data-weather="leaves"]:after,body[data-weather="snow"]:after{content:"";position:fixed;inset:-10% 0 0;z-index:0;pointer-events:none;opacity:.24;background-repeat:repeat;background-size:180px 180px}
+body[data-weather="rain"]:after{background-image:repeating-linear-gradient(105deg,transparent 0 17px,#b9d9ed77 18px 19px,transparent 20px 39px);animation:v14Rain 1.2s linear infinite}
+body[data-weather="leaves"]:after{background-image:radial-gradient(ellipse at 20% 20%,#d89d4b 0 3px,transparent 4px),radial-gradient(ellipse at 65% 55%,#b36c37 0 3px,transparent 4px),radial-gradient(ellipse at 85% 12%,#d8bd69 0 3px,transparent 4px);animation:v14Leaves 13s linear infinite}
+body[data-weather="snow"]:after{background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#dcebf5 0 1px,transparent 2px);background-position:0 0,55px 80px;animation:v14Snow 18s linear infinite}
+@keyframes v14Rain{to{background-position:0 180px}}
+@keyframes v14Leaves{to{background-position:90px 180px,-70px 160px,50px 200px}}
+@keyframes v14Snow{to{background-position:40px 180px,95px 260px}}
+@media(prefers-reduced-motion:reduce){body[data-weather]:after{animation:none!important}}
+@media(max-width:600px){.v14-mode-grid{grid-template-columns:1fr}.v14-editor-grid{gap:2px;padding:4px}.v14-replay-panel{font-size:12px}}
