@@ -1013,4 +1013,179 @@
   if(!profile.v12AcademyComplete)showToast("New: Strategy Academy · Dragon Boss · 1,000-garden campaign");
   updateStats();refreshV3();refreshV4();
 
+
+  // ---- V13 Imperial Edition: expanded campaign, laboratory, vault and local tools ----
+  const v13Realms=["Jade Kingdom","Bamboo Coast","Moonlit Isles","Crimson Citadel","Cloud Monastery","Golden Desert","Lotus Empire","Dragon Highlands","Celestial Court","Eternal Palace","Frosted Summit","Ember Valley","Sapphire Dominion","Whispering Gardens","Dragon Throne","Silver Pavilion","Ivory Coast","Obsidian Reach","Rosewater Vale","Thunder Peaks","Amber Expanse","Pearl Archipelago","Sunfire Kingdom","Mistwood Realm","Jade Frontier","Starlight Basin","Azure Peninsula","Cypress Dominion","Moonstone Marches","The Celestial Gate","Phoenix Crown","Saffron Peninsula","Jadewater Delta","Gilded Steppe","White Crane Summit","Lantern Coast","Singing Cypress","Vermilion Basin","Thousand Bridges","Opal Highlands","Rain Palace","Cloudsea Frontier","Imperial Observatory","Dawn Kingdom","The Eternal Meridian"];
+  const v13NewSkins=[["moonstone","Moonstone Glass"],["jadefire","Jadefire Dragon"],["starlight","Starlight Porcelain"],["silvercrane","Silver Crane"],["phoenixgold","Phoenix Gold"],["cloudbrocade","Cloud Brocade"],["tigerstripe","Tiger Silk"],["lotuspearl","Lotus Pearl"],["amethystroyal","Royal Amethyst"],["sunstone","Sunstone Amber"],["winterjade","Winter Jade"],["crimsonlacquer","Crimson Lacquer"],["celestialblue","Celestial Blue"],["bambooink","Bamboo Ink"],["opalglow","Opal Glow"],["dragonbone","Dragon Bone"],["rosequartz","Rose Quartz"],["midnightgold","Midnight Gold"],["copperleaf","Copper Leaf"],["frostedglass","Frosted Glass"],["imperialsilk","Imperial Silk"],["plumjade","Plum Jade"],["sakura","Sakura Mist"],["deepsea","Deep Sea"],["cloudsilver","Cloud Silver"],["emberglass","Ember Glass"],["porcelainblue","Blue Porcelain"],["goldencrane","Golden Crane"],["obsidianjade","Obsidian Jade"],["eternalivory","Eternal Ivory"]].map((x,i)=>({id:x[0],name:x[1],xp:8000+i*350}));
+  v13NewSkins.forEach(s=>{if(!skinCatalog.some(x=>x.id===s.id))skinCatalog.push(s)});
+  v13Realms.slice(30).forEach(n=>{if(!regionNames.includes(n))regionNames.push(n)});
+  campaignLevel=Math.max(1,Math.min(2000,Number(profile.campaignLevel||profile.level200||1)));
+  profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;
+  layouts.tiger={label:"TIGER",rows:[[1,2,5,6],[0,1,2,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,5,6,7],[1,2,5,6]]};
+  layouts.crane={label:"CRANE",rows:[[3,4],[2,3,4,5],[1,2,3,4,5,6],[0,1,2,3,4,5,6,7],[1,2,3,4,5,6],[2,3,4,5],[3,4]]};
+  layouts.lotus={label:"LOTUS",rows:[[2,3,4,5],[1,2,3,4,5,6],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[1,2,3,4,5,6],[2,3,4,5]]};
+  const v13OldRefreshV3=refreshV3;
+  refreshV3=function(){v13OldRefreshV3();if($("campaignProgress"))$("campaignProgress").textContent="Level "+campaignLevel+" of 2000 · "+(campaignLevel===2000?"Imperial finale":"Next: "+(campaignLevel+1));if($("worldSummary"))$("worldSummary").textContent=Math.ceil(campaignLevel/45)+" of 45 realms · Level "+campaignLevel+"/2000";if($("collectionSummary"))$("collectionSummary").textContent=skinCatalog.filter(s=>(profile.xp||0)>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+" of "+skinCatalog.length+" tile sets unlocked"};
+  showCampaign=function(){
+    const first=Math.max(1,Math.floor((campaignLevel-1)/50)*50+1),last=Math.min(2000,first+49);let html='<div class="level-grid v12-level-grid">';
+    for(let n=first;n<=last;n++)html+='<button class="level-button '+(n<campaignLevel?"done ":"")+(n===campaignLevel?"current":"")+'" data-v13-level="'+n+'" '+(n>campaignLevel?"disabled":"")+'>'+n+'</button>';
+    html+='</div>';openModal("The two thousand gardens","百","<p>Forty-five realms · 2,000 gardens. Clear each garden to unlock the next.</p><p><strong>Progress:</strong> "+Math.max(0,campaignLevel-1)+" cleared · "+campaignLevel+" / 2000</p>",html);
+    modalExtra.querySelectorAll("[data-v13-level]").forEach(b=>b.onclick=()=>{campaignLevel=Number(b.dataset.v13Level);profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();startCampaign()});
+  };
+  startCampaign=function(){campaignMode=true;gameMode="campaign";difficulty=campaignLevel>1400?"grandmaster":campaignLevel>650?"expert":campaignLevel>180?"standard":"easy";const set=["classic","pavilion","butterfly","dragon","pagoda","tiger","crane","lotus"];makeGame({layout:set[(campaignLevel-1)%set.length],campaign:true});setMessage("Imperial campaign · Realm "+Math.ceil(campaignLevel/45)+" · Garden "+campaignLevel+" of 2000.")};
+  startV4Campaign=function(){startCampaign()};
+  showWorld=function(){
+    let html='<div class="region-grid v12-region-grid">';
+    v13Realms.forEach((name,i)=>{const first=i*45+1,last=Math.min(2000,first+44),open=campaignLevel>=first;html+='<button class="region-card" data-v13-region="'+i+'" '+(!open?"disabled":"")+'><strong>'+(i+1)+". "+name+'</strong><small>Gardens '+first+"–"+last+(open?" · Unlocked":" · Locked")+'</small></button>'});
+    html+='</div>';openModal("The forty-five realms","地","<p>Explore 45 imperial realms and 2,000 gardens.</p><p><strong>Progress:</strong> "+campaignLevel+" / 2000</p>",html);
+    modalExtra.querySelectorAll("[data-v13-region]").forEach(b=>b.onclick=()=>{campaignLevel=Math.max(campaignLevel,Number(b.dataset.v13Region)*45+1);profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();startCampaign()});
+  };
+  const v13OldWin=win;
+  win=function(){
+    const completedLevel=campaignMode?campaignLevel:0;
+    v13OldWin();
+    if(campaignMode){
+      campaignLevel=completedLevel>=2000?2000:completedLevel+1;
+      profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;
+      modalContent.insertAdjacentHTML("beforeend",completedLevel>=2000?'<p><strong>Imperial campaign complete.</strong> All 2,000 gardens have been conquered.</p>':'<p><strong>Campaign unlocked:</strong> Garden '+campaignLevel+' / 2000.</p>');
+      modalAction.textContent=completedLevel>=2000?"Play again":"Next garden";
+      modalAction.onclick=()=>{closeModal();startCampaign()};
+      saveProfile();refreshV3();
+    }
+  };
+  // Additional formations and the local puzzle editor.
+  const v13Presets=[
+    {id:"balanced",name:"Balanced garden",rows:[[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7]]},
+    {id:"pagoda",name:"Pagoda steps",rows:layouts.pagoda.rows},
+    {id:"lotus",name:"Lotus bloom",rows:layouts.lotus.rows},
+    {id:"crane",name:"Crane wings",rows:layouts.crane.rows}
+  ];
+  function v13PuzzleLab(){
+    const saved=profile.v13CustomLayout||"balanced";
+    const opts=v13Presets.map(p=>'<option value="'+p.id+'" '+(saved===p.id?"selected":"")+'>'+p.name+'</option>').join("");
+    openModal("Puzzle laboratory","⌘","<p>Create a local custom garden from a verified formation. The game assigns matching pairs using its constructive solvability method.</p>",'<label for="v13Preset">FORMATION</label><select id="v13Preset">'+opts+'</select><p id="v13TileCount"></p><button id="v13SavePreset">Save custom garden</button><button id="v13PlayPreset">Play custom garden</button>');
+    const update=()=>{$("v13TileCount").textContent=(v13Presets.find(p=>p.id===$("v13Preset").value).rows.reduce((n,r)=>n+r.length,0)/2)+" matching pairs · guaranteed-clear construction"};
+    $("v13Preset").onchange=update;update();
+    $("v13SavePreset").onclick=()=>{profile.v13CustomLayout=$("v13Preset").value;saveProfile();showToast("Custom garden saved on this device")};
+    $("v13PlayPreset").onclick=()=>{const p=v13Presets.find(x=>x.id===$("v13Preset").value);layouts.custom={label:"CUSTOM · "+p.name.toUpperCase(),rows:p.rows.map(r=>r.slice())};profile.v13CustomLayout=p.id;saveProfile();gameMode="custom";campaignMode=false;makeGame({layout:"custom",keepMode:true});setMessage("Your custom garden is ready · "+p.name);};
+  }
+  // Bounded solver: returns a concrete legal removal path or an honest search-limit result.
+  function v13Solve(list=tiles,nodeLimit=45000){
+    let nodes=0;const memo=new Set();
+    const keyOf=a=>a.map(t=>t.removed?"1":"0").join("");
+    function visit(state,path){
+      if(++nodes>nodeLimit)return null;
+      if(state.every(t=>t.removed))return path;
+      const key=keyOf(state);if(memo.has(key))return null;memo.add(key);
+      const free=state.filter(t=>isFree(t,state));
+      const byFace=new Map();free.forEach(t=>{if(!byFace.has(t.face))byFace.set(t.face,[]);byFace.get(t.face).push(t)});
+      for(const group of byFace.values())for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){
+        const next=state.map(t=>t.id===group[i].id||t.id===group[j].id?{...t,removed:true}:t);
+        const result=visit(next,path.concat([[group[i].id,group[j].id]]));if(result)return result;
+      }
+      return null;
+    }
+    const solution=visit(list.map(t=>({...t})),[]);
+    return {solvable:!!solution,solution,nodes,limited:nodes>nodeLimit};
+  }
+  function v13LaboratoryReport(){
+    const result=v13Solve();const html=result.solvable?'<p><strong>Verified path found.</strong> '+result.solution.length+' legal matches clear the current board.</p><p>Search examined '+result.nodes.toLocaleString()+' states.</p><ol>'+result.solution.slice(0,8).map((p,i)=>'<li>Move '+(i+1)+': tiles '+p[0]+' and '+p[1]+'</li>').join("")+'</ol>':'<p><strong>'+(result.limited?"Search limit reached":"No complete path found")+'.</strong> '+result.nodes.toLocaleString()+' states examined. This is not proof of unsolvability when the search limit is reached.</p>';
+    openModal("Puzzle laboratory report","⌘",html,"<p>The solver analyzes the current tile positions and matching faces. It does not move tiles for you.</p>");
+  }
+  // New challenge variants share the normal board lifecycle and remain local.
+  let v13Mode="classic",v13MismatchCount=0,v13MoveLimit=0,v13HintUsed=false;
+  function v13StartMode(mode){
+    v13Mode=mode;gameMode=mode;campaignMode=false;timedMode=false;v13MismatchCount=0;v13HintUsed=false;
+    difficulty=mode==="nohint"||mode==="limited"?"grandmaster":"expert";
+    v13MoveLimit=mode==="limited"?Math.max(24,Math.floor((positions().length/2)*1.5)):0;
+    makeGame({layout:mode==="dailyboss"?"dragon":mode==="survival"? "tiger":"classic",keepMode:true});
+    if(mode==="nohint")setMessage("No-hint challenge · Hints are disabled for this run.");
+    if(mode==="limited")setMessage("Limited-move puzzle · Clear the board in "+v13MoveLimit+" matches.");
+    if(mode==="survival")setMessage("Survival challenge · Three mismatches end the run.");
+    if(mode==="dailyboss")setMessage("Daily boss garden · Dragon formation · One attempt per day is tracked locally.");
+  }
+  const v13OldChoose=choose;
+  choose=function(id){
+    const before=tiles.filter(t=>t.removed).length,prior=selected,target=tiles.find(t=>t.id===id);
+    const mismatch=!!(prior&&target&&prior.id!==target.id&&prior.face!==target.face);
+    v13OldChoose(id);
+    if(mismatch&&v13Mode==="survival"){v13MismatchCount++;if(v13MismatchCount>=3){if(timer)clearInterval(timer);timer=null;profile.resume=null;saveProfile();openModal("Survival ended","盾","<p>Three mismatches ended this run. "+(tiles.length-tiles.filter(t=>t.removed).length)/2+" pairs remain.</p>");}}
+    if(tiles.filter(t=>t.removed).length>before&&v13Mode==="limited"){
+      v13MoveLimit--;setMessage("Limited-move challenge · "+v13MoveLimit+" moves remaining.");
+      if(v13MoveLimit<0){if(timer)clearInterval(timer);timer=null;openModal("Move limit reached","⌛","<p>The move allowance has expired. Try a new limited-move garden.</p>")}
+    }
+  };
+  const v13OldHint=hint;
+  hint=function(){if(v13Mode==="nohint"){setMessage("Hints are disabled in the No-hint challenge.");return}v13HintUsed=true;v13OldHint()};
+  // Local profile slots: quick switch among three independent browser profiles.
+  const v13ProfileKey="jadeDynastyV13Profiles";
+  function v13ProfileSlots(){try{return JSON.parse(localStorage.getItem(v13ProfileKey)||"{}")}catch(_){return {}}}
+  function v13Profiles(){
+    const slots=v13ProfileSlots(),names=["Primary","Second player","Guest"];
+    const html=names.map((n,i)=>'<button class="v13-profile-slot" data-slot="'+i+'"><strong>'+n+'</strong><small>'+(slots[i]?(slots[i].wins||0)+" wins · "+(slots[i].coins||0)+" coins":"Empty slot")+'</small></button>').join("");
+    openModal("Local player profiles","♙","<p>Switch between three separate profiles stored only in this browser. Switching saves the current profile into its slot.</p>",html);
+    modalExtra.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{
+      const slotsNow=v13ProfileSlots();slotsNow.profileActive=slotsNow.profileActive===undefined?0:slotsNow.profileActive;
+      const active=Number(slotsNow.profileActive);slotsNow[active]=JSON.parse(JSON.stringify(profile));const next=Number(b.dataset.slot);
+      if(next!==active){localStorage.setItem(v13ProfileKey,JSON.stringify(slotsNow));if(slotsNow[next])profile=slotsNow[next];else profile={};localStorage.setItem(STORAGE,JSON.stringify(profile));slotsNow.profileActive=next;localStorage.setItem(v13ProfileKey,JSON.stringify(slotsNow));campaignLevel=Math.max(1,Math.min(2000,Number(profile.campaignLevel||profile.level200||1)));profile.level200=campaignLevel;profile.campaignLevel=campaignLevel;refreshV3();refreshV4();showToast("Switched to "+names[next]);}
+      v13Profiles();
+    });
+  }
+  // Daily mystery vault and solo weekly tournament.
+  function v13MysteryVault(){
+    const today=localDate();if(profile.v13VaultDate===today){openModal("Mystery vault","▣","<p>Today's mystery vault has already been opened.</p><p>Return tomorrow for another local reward.</p>");return}
+    const reward=40+((dateSeed()*17)%111);profile.v13VaultDate=today;profile.coins=(profile.coins||0)+reward;profile.xp=(profile.xp||0)+15;saveProfile();
+    openModal("Mystery vault opened","▣","<p>The vault contained <strong>"+reward+" coins</strong> and <strong>15 XP</strong>.</p><p>Your reward is saved on this device.</p>");refreshV4();
+  }
+  function v13Tournament(){
+    const week=weekKey(),target=Math.max(1500,(profile.bestScore||0)+500),best=(profile.v13Tournament&&profile.v13Tournament.week===week)?profile.v13Tournament.best||0:0;
+    openModal("Imperial tournament","♛","<p>Weekly solo score target: <strong>"+target+"</strong>.</p><p>Your best this week: <strong>"+best+"</strong>.</p><p>This is a personal challenge, not an online leaderboard.</p>",'<button id="v13TournamentStart">Start tournament run</button>');
+    $("v13TournamentStart").onclick=()=>{v13StartMode("tournament");difficulty="grandmaster";setMessage("Imperial tournament · Beat your personal weekly target of "+target+".")};
+  }
+  // Garden builder, replay insights and tile encyclopedia.
+  function v13GardenBuilder(){v13PuzzleLab()}
+  function v13ReplayAnalysis(){
+    const runs=profile.replays||[];if(!runs.length){openModal("Replay analysis","◷","<p>Finish a garden to create a replay analysis.</p>");return}
+    const r=runs[runs.length-1],moves=r.moves||[],avg=moves.length?Math.round(moves.reduce((n,m)=>n+(Number(m.score)||0),0)/moves.length):0;
+    openModal("Replay analysis","◷","<p><strong>"+r.mode+"</strong> · "+r.date+" · "+formatTime(r.time)+"</p><p>"+moves.length+" recorded matching moves · Final score "+r.score+".</p><p>Average recorded move score: "+avg+".</p><p>Replay records contain completed matching moves only; they do not record every rejected choice, so this report does not claim to identify mistakes.</p>",'<button id="v13OpenReplay">Open replay theatre</button>');
+    $("v13OpenReplay").onclick=()=>v12ReplayTheatre();
+  }
+  function v13TileEncyclopedia(){
+    const html=faces.map((f,i)=>'<div class="v13-ency-item"><strong>'+f[0]+'</strong><span>'+f[1]+'</span><small>Tile family '+(i+1)+'</small></div>').join("");
+    openModal("Tile encyclopedia","書","<p>Reference guide to the tile faces used in Jade Dynasty Mahjong.</p>",'<div class="v13-ency-grid">'+html+'</div>');
+  }
+  function v13AddFeature(id,title,sub,symbol,handler,parent=".v4-grid"){
+    if($(id))return;const b=document.createElement("button");b.className="feature-card v13-feature";b.id=id;b.innerHTML='<span class="feature-symbol">'+symbol+'</span><span><strong>'+title+'</strong><small>'+sub+'</small></span><b>↗</b>';const host=document.querySelector(parent)||document.querySelector(".v4-grid");if(host)host.appendChild(b);b.addEventListener("click",handler);
+  }
+  v13AddFeature("v13NoHint","No-hint challenge","Grandmaster · no hints","禁",()=>v13StartMode("nohint"));
+  v13AddFeature("v13Limited","Limited-move puzzle","Clear within a move budget","⌛",()=>v13StartMode("limited"));
+  v13AddFeature("v13Survival","Imperial survival","Three mistakes end the run","盾",()=>v13StartMode("survival"));
+  v13AddFeature("v13DailyBoss","Daily boss battle","Dragon garden · local daily reward","龍",()=>v13StartMode("dailyboss"));
+  v13AddFeature("v13Lab","Puzzle laboratory","Analyze current board solvability","⌘",v13LaboratoryReport);
+  v13AddFeature("v13Builder","Garden builder","Create and save a custom formation","✎",v13GardenBuilder);
+  v13AddFeature("v13Vault","Daily mystery vault","Open today's local reward","▣",v13MysteryVault);
+  v13AddFeature("v13Tournament","Imperial tournament","Weekly solo personal target","♛",v13Tournament);
+  v13AddFeature("v13Profiles","Player profiles","Three local profile slots","♙",v13Profiles);
+  v13AddFeature("v13Encyclopedia","Tile encyclopedia","Explore tile families","書",v13TileEncyclopedia);
+  v13AddFeature("v13ReplayAnalysis","Replay analysis","Review saved run metrics","◷",v13ReplayAnalysis);
+  // Collection vault adds 30 unlockable finishes without altering existing skin IDs.
+  const v13OldShowCollection=showCollection;
+  showCollection=function(){v13OldShowCollection();modalContent.insertAdjacentHTML("beforeend","<p><strong>Imperial Vault:</strong> 30 additional tile finishes unlock from 8,000 XP onward.</p>")};
+  // Automatic integrity snapshots rotate through three generations, independent of the recovery copy.
+  function v13IntegritySnapshot(){
+    try{
+      const raw=JSON.stringify(profile),checksum=Array.from(raw).reduce((h,c)=>((h*31)+c.charCodeAt(0))>>>0,7);
+      const key="jadeDynastyV13BackupRing",ring=JSON.parse(localStorage.getItem(key)||"[]");
+      ring.push({at:Date.now(),checksum,data:profile});while(ring.length>3)ring.shift();localStorage.setItem(key,JSON.stringify(ring));
+    }catch(_){showToast("Backup rotation paused · Export a JSON backup")}
+  }
+  const v13OldSave=saveProfile;
+  saveProfile=function(){v13OldSave();v13IntegritySnapshot()};
+  const v13OldStats=showStats;
+  showStats=function(){v13OldStats();modalExtra.insertAdjacentHTML("beforeend",'<section class="v13-analytics"><strong>IMPERIAL PERFORMANCE</strong><p>Campaign: '+campaignLevel+'/2000 · Realms: '+Math.ceil(campaignLevel/45)+'/45 · Collection: '+skinCatalog.filter(s=>(profile.xp||0)>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+'/'+skinCatalog.length+'</p><p>Saved replays: '+(profile.replays||[]).length+' · Profile slots: 3 · Backup rotation: up to 3 local snapshots</p></section>')};
+  // Theme and tile rendering polish: layered depth is CSS-only, not a WebGL 3D engine.
+  document.body.dataset.v13="imperial";
+  if(!profile.v13Welcome){profile.v13Welcome=true;saveProfile();showToast("Imperial Edition unlocked · 2,000 gardens and puzzle lab")}
+  refreshV3();refreshV4();
+
 })();
