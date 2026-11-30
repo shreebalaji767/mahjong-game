@@ -1475,7 +1475,7 @@
   const v14OldUndo=undo;undo=function(){if(gameMode==="v14perfect"){setMessage("Undo is disabled in Perfect Clear.");return}v14OldUndo()};
   const v14OldShuffle=shuffleRemaining;shuffleRemaining=function(){if(gameMode==="v14perfect"){setMessage("Shuffle is disabled in Perfect Clear.");return}v14OldShuffle()};
   const v14OldPower=usePower;usePower=function(){if(gameMode==="v14perfect"){setMessage("Power-ups are disabled in Perfect Clear.");return}v14OldPower()};
-  const v14MakeForPerfect=makeGame;makeGame=function(opts={}){v14MakeForPerfect(opts);if(gameMode==="v14perfect"){$("undoButton").disabled=true;$("shuffleButton").disabled=true;$("powerButton").disabled=true}};
+  const v14MakeForPerfect=makeGame;makeGame=function(opts={}){v14MakeForPerfect(opts);$("shuffleButton").disabled=gameMode==="v14perfect";if(gameMode==="v14perfect"){$("undoButton").disabled=true;$("powerButton").disabled=true}};
 
   // Keep campaign data, challenge state and custom puzzles in normal local saves.
   const v14OldSaveResume=saveResume;
