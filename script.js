@@ -58,16 +58,16 @@
 
   // ---- V3 Ultimate Edition systems ----
   let campaignMode=false,timedMode=false,paused=false,powerUses=2,musicOn=false,musicOsc=null,musicGain=null,musicTimer=null;
-  let campaignLevel=Math.max(1,Math.min(500,profile.level200||profile.campaignLevel||1));
+  let campaignLevel=Math.max(1,Math.min(1000,profile.level200||profile.campaignLevel||1));
   profile.xp=profile.xp||0;profile.achievements=profile.achievements||[];profile.selectedSkin=profile.selectedSkin||"classic";
   const skinCatalog=[["classic","Imperial ivory",0],["jade","Celestial jade",100],["porcelain","Moon porcelain",250],["rose","Cherry blossom",500],["onyx","Obsidian gold",900],["ruby","Ruby palace",1100],["sapphire","Sapphire tide",1300],["emerald","Emerald court",1500],["amethyst","Amethyst dusk",1700],["pearl","Pearl moon",1900],["amber","Amber dynasty",2100],["obsidian","Black jade",2300],["coral","Coral garden",2500],["celadon","Celadon glaze",2700],["frost","Frost crystal",2900],["bronze","Ancient bronze",3100],["plum","Plum blossom",3300],["ivory","Snow ivory",3500],["azure","Azure dragon",3700],["imperial","Imperial dragon",4000]].map(([id,name,xp])=>({id,name,xp}));
-  const achievementCatalog=[["first-win","First harmony","Clear your first board."],["five-wins","Garden regular","Clear five boards."],["daily-master","Daily ritual","Complete a daily challenge."],["campaign-ten","Rising strategist","Reach campaign level 10."],["campaign-master","Jade grandmaster","Complete all 500 campaign levels."],["combo-five","Perfect rhythm","Build a five-match streak."],["score-5000","Golden touch","Earn 5,000 points in one game."],["collector","Curator","Unlock a special tile set."]];
+  const achievementCatalog=[["first-win","First harmony","Clear your first board."],["five-wins","Garden regular","Clear five boards."],["daily-master","Daily ritual","Complete a daily challenge."],["campaign-ten","Rising strategist","Reach campaign level 10."],["campaign-master","Jade grandmaster","Complete all 1,000 campaign levels."],["combo-five","Perfect rhythm","Build a five-match streak."],["score-5000","Golden touch","Earn 5,000 points in one game."],["collector","Curator","Unlock a special tile set."]];
   function xpLevel(xp){return Math.floor(Math.sqrt(Math.max(0,xp)/100))+1}
   let toastTimer=null;
   function showToast(message){let toast=$("v6Toast");if(!toast){toast=document.createElement("div");toast.id="v6Toast";toast.className="v6-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");document.body.appendChild(toast)}toast.textContent=message;toast.classList.add("is-visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("is-visible"),2600)}
   function award(id){if(!profile.achievements.includes(id)){profile.achievements.push(id);const a=achievementCatalog.find(x=>x[0]===id);if(a){setMessage("Achievement unlocked: "+a[1]+"!");showToast("Achievement unlocked · "+a[1])}}}
-  function refreshV3(){const xp=profile.xp||0,lvl=xpLevel(xp);$("campaignProgress").textContent="Level "+campaignLevel+" of 500 · "+(campaignLevel===500?"Final chapter":"Next: "+(campaignLevel+1));$("profileSummary").textContent=xp+" XP · "+(["","Novice","Apprentice","Adept","Expert","Master","Grandmaster"][Math.min(6,lvl)]||"Legend");$("collectionSummary").textContent=skinCatalog.filter(s=>xp>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+" of "+skinCatalog.length+" tile sets unlocked";$("powerButton").textContent="✦ Power-up ("+powerUses+")";$("powerButton").disabled=powerUses<=0||tiles.filter(t=>!t.removed).length<2}
-  function showCampaign(){let grid='<div class="level-grid">';const first=Math.max(1,Math.floor((campaignLevel-1)/50)*50+1),last=Math.min(500,first+49);for(let i=first;i<=last;i++){const done=i<campaignLevel,cur=i===campaignLevel;grid+='<button class="level-button '+(done?"done":"")+' '+(cur?"current":"")+'" data-level="'+i+'" '+(i>campaignLevel?"disabled":"")+'>'+i+'</button>'}grid+='</div>';openModal("The five hundred gardens","百","<p>Clear each garden to unlock the next. Showing levels "+first+"–"+last+".</p><p><strong>Unlocked:</strong> "+(campaignLevel-1)+" completed · Current level "+campaignLevel+" / 500</p>",grid,"Enter garden");modalExtra.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>{campaignLevel=Number(b.dataset.level);profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();startCampaign()}));}
+  function refreshV3(){const xp=profile.xp||0,lvl=xpLevel(xp);$("campaignProgress").textContent="Level "+campaignLevel+" of 1000 · "+(campaignLevel===1000?"Final chapter":"Next: "+(campaignLevel+1));$("profileSummary").textContent=xp+" XP · "+(["","Novice","Apprentice","Adept","Expert","Master","Grandmaster"][Math.min(6,lvl)]||"Legend");$("collectionSummary").textContent=skinCatalog.filter(s=>xp>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+" of "+skinCatalog.length+" tile sets unlocked";$("powerButton").textContent="✦ Power-up ("+powerUses+")";$("powerButton").disabled=powerUses<=0||tiles.filter(t=>!t.removed).length<2}
+  function showCampaign(){let grid='<div class="level-grid">';const first=Math.max(1,Math.floor((campaignLevel-1)/50)*50+1),last=Math.min(1000,first+49);for(let i=first;i<=last;i++){const done=i<campaignLevel,cur=i===campaignLevel;grid+='<button class="level-button '+(done?"done":"")+' '+(cur?"current":"")+'" data-level="'+i+'" '+(i>campaignLevel?"disabled":"")+'>'+i+'</button>'}grid+='</div>';openModal("The thousand gardens","百","<p>Clear each garden to unlock the next. Showing levels "+first+"–"+last+".</p><p><strong>Unlocked:</strong> "+(campaignLevel-1)+" completed · Current level "+campaignLevel+" / 1000</p>",grid,"Enter garden");modalExtra.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>{campaignLevel=Number(b.dataset.level);profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();startCampaign()}));}
   function startCampaign(){const layout=campaignLevel%3===1?"classic":campaignLevel%3===2?"pavilion":"butterfly";difficulty=campaignLevel>350?"expert":campaignLevel>150?"standard":"easy";gameMode="campaign";makeGame({layout,campaign:true});}
   function showCollection(){let html='<div class="collection-grid">';skinCatalog.forEach(s=>{const open=(profile.xp||0)>=s.xp||(profile.coinSkins||[]).includes(s.id);html+='<button class="collection-item '+(profile.selectedSkin===s.id?"active":"")+'" data-skin="'+s.id+'" '+(!open?"disabled":"")+'><strong>'+s.name+'</strong><small>'+(open?(profile.selectedSkin===s.id?"Currently equipped":"Select tile set"):"Unlock at "+s.xp+" XP")+'</small></button>'});html+='</div>';openModal("The tile atelier","玉","<p>Collect ornamental tile finishes as your experience grows. Your selection is saved on this device.</p>",html);modalExtra.querySelectorAll("[data-skin]").forEach(b=>b.addEventListener("click",()=>{profile.selectedSkin=b.dataset.skin;saveProfile();render();showCollection()}));}
   function showProfile(){const xp=profile.xp||0,lvl=xpLevel(xp),unlocked=skinCatalog.filter(s=>xp>=s.xp||(profile.coinSkins||[]).includes(s.id)).length;let achievements='<ul>';achievementCatalog.forEach(a=>{achievements+='<li>'+(profile.achievements.includes(a[0])?"🏅 ":"🔒 ")+a[1]+" — "+a[2]+'</li>'});achievements+='</ul>';openModal("Player profile","★","<p><strong>"+xp+"</strong> total XP · <strong>Level "+lvl+"</strong></p><p><strong>"+(profile.wins||0)+"</strong> wins · <strong>"+(profile.bestScore||0)+"</strong> best score</p><p><strong>"+campaignLevel+"/500</strong> campaign gardens · <strong>"+unlocked+"/"+skinCatalog.length+"</strong> tile sets</p><h3>Achievements</h3>"+achievements,"<p>Experience is earned by clearing boards. Unlock more tile designs as you progress.</p>");}
@@ -81,7 +81,7 @@
   const baseStartTimer=startTimer;
   startTimer=function(){if(paused)return;baseStartTimer()};
   const baseWin=win;
-  win=function(){score+=500;updateStats();const earned=50+Math.round(score/20)+(campaignMode?campaignLevel*2:0);profile.xp=(profile.xp||0)+earned;if((profile.wins||0)===0)award("first-win");if((profile.wins||0)>=4)award("five-wins");if(daily){award("daily-master");const today=localDate(),yd=new Date();yd.setDate(yd.getDate()-1);const yesterday=yd.getFullYear()+"-"+String(yd.getMonth()+1).padStart(2,"0")+"-"+String(yd.getDate()).padStart(2,"0");profile.dailyStreak=profile.dailyLast===yesterday?(profile.dailyStreak||0)+1:(profile.dailyLast===today?(profile.dailyStreak||1):1);profile.dailyLast=today;}if(campaignMode){if(campaignLevel>=10)award("campaign-ten");if(campaignLevel>=500){award("campaign-master");profile.campaignLevel=500}else{campaignLevel++;profile.campaignLevel=campaignLevel}}if(bestStreak>=5)award("combo-five");if(score>=5000)award("score-5000");if(skinCatalog.some(s=>s.xp<=(profile.xp||0)&&s.xp>0))award("collector");baseWin();modalContent.innerHTML+='<p><strong>+'+earned+' XP</strong> earned'+(campaignMode?" · Campaign "+(campaignLevel>=500?"complete":"advanced to level "+campaignLevel):"")+'.</p>';if(campaignMode&&campaignLevel<=500)modalAction.textContent="Next garden";saveProfile();refreshV3();};
+  win=function(){score+=500;updateStats();const earned=50+Math.round(score/20)+(campaignMode?campaignLevel*2:0);profile.xp=(profile.xp||0)+earned;if((profile.wins||0)===0)award("first-win");if((profile.wins||0)>=4)award("five-wins");if(daily){award("daily-master");const today=localDate(),yd=new Date();yd.setDate(yd.getDate()-1);const yesterday=yd.getFullYear()+"-"+String(yd.getMonth()+1).padStart(2,"0")+"-"+String(yd.getDate()).padStart(2,"0");profile.dailyStreak=profile.dailyLast===yesterday?(profile.dailyStreak||0)+1:(profile.dailyLast===today?(profile.dailyStreak||1):1);profile.dailyLast=today;}if(campaignMode){if(campaignLevel>=10)award("campaign-ten");if(campaignLevel>=1000){award("campaign-master");profile.campaignLevel=1000}else{campaignLevel++;profile.campaignLevel=campaignLevel}}if(bestStreak>=5)award("combo-five");if(score>=5000)award("score-5000");if(skinCatalog.some(s=>s.xp<=(profile.xp||0)&&s.xp>0))award("collector");baseWin();modalContent.innerHTML+='<p><strong>+'+earned+' XP</strong> earned'+(campaignMode?" · Campaign "+(campaignLevel>=1000?"complete":"advanced to level "+campaignLevel):"")+'.</p>';if(campaignMode&&campaignLevel<=1000)modalAction.textContent="Next garden";saveProfile();refreshV3();};
   function usePower(){if(powerUses<=0){setMessage("No power-ups remain in this garden.");return}const pairs=freePairs();if(!pairs.length){setMessage("No legal pair is available. Shuffle the garden.");return}powerUses--;const pair=pairs[0];choose(pair[0].id);choose(pair[1].id);setMessage("Celestial match used. One free pair cleared.");refreshV3();if(!tiles.every(t=>t.removed))saveResume()}
   function toggleMusic(){musicOn=!musicOn;if(musicOn){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();musicOsc=audio.createOscillator();musicGain=audio.createGain();musicOsc.type="sine";musicOsc.frequency.value=220;musicGain.gain.value=.008;musicOsc.connect(musicGain);musicGain.connect(audio.destination);musicOsc.start();let notes=[220,261.63,293.66,329.63,261.63,196];let n=0;musicTimer=setInterval(()=>{if(musicOsc)musicOsc.frequency.setTargetAtTime(notes[n++%notes.length],audio.currentTime,1.2)},3200)}catch(_){musicOn=false}}else{if(musicTimer)clearInterval(musicTimer);musicTimer=null;if(musicOsc){try{musicOsc.stop()}catch(_){}}musicOsc=null;musicGain=null}const b=$("musicButton");if(b)b.classList.toggle("sound-on",musicOn);setMessage(musicOn?"Ambient garden music enabled.":"Ambient music muted.")}
   function togglePause(){if(paused){paused=false;if(started&&!timer)startTimer();$("pauseButton").innerHTML="<span>Ⅱ</span> Pause";closeModal();setMessage("Game resumed.");return}paused=true;if(timer){clearInterval(timer);timer=null}saveResume();$("pauseButton").innerHTML="<span>▶</span> Play";openModal("Game paused","Ⅱ","<p>Your game and timer are paused. Press <strong>Play</strong> to continue, or exit to the game menu to return to the landing page.</p>","","Play");modalAction.onclick=()=>{paused=false;if(started&&!timer)startTimer();$("pauseButton").innerHTML="<span>Ⅱ</span> Pause";closeModal();setMessage("Game resumed.")}}
@@ -105,6 +105,7 @@
   // ---- V4 Mahjong Legends: regions, quests, rewards and extra modes ----
   let gameMode="classic",survivalMistakes=0,endlessStage=1,runScore=0,runPairs=0,duelTurn=0,duelScores=[0,0],gameLog=[],replayIndex=0;
   const regionNames=["Jade Kingdom","Bamboo Coast","Moonlit Isles","Crimson Citadel","Cloud Monastery","Golden Desert","Lotus Empire","Dragon Highlands","Celestial Court","Eternal Palace","Frosted Summit","Ember Valley","Sapphire Dominion","Whispering Gardens","Dragon Throne"];
+  regionNames.push("Silver Pavilion","Ivory Coast","Obsidian Reach","Rosewater Vale","Thunder Peaks","Amber Expanse","Pearl Archipelago","Sunfire Kingdom","Mistwood Realm","Jade Frontier","Starlight Basin","Azure Peninsula","Cypress Dominion","Moonstone Marches","The Celestial Gate");
   const questDefs=[{id:"pairs",name:"Pair collector",desc:"Match 12 pairs",goal:12,reward:40},{id:"wins",name:"Garden keeper",desc:"Clear 2 gardens",goal:2,reward:100},{id:"hints",name:"Keen observer",desc:"Use 2 hints",goal:2,reward:30},{id:"streak",name:"In perfect rhythm",desc:"Make a 4-match streak",goal:4,reward:50}];
   const avatarSet=["龍","🐉","🐼","🦊","🐯","🐲","🌸","🦁","🐢","🦋"];
 
@@ -119,7 +120,7 @@
   const shopPrices={jade:80,porcelain:140,rose:220,onyx:320,ruby:400,sapphire:480,emerald:560,amethyst:640,pearl:720,amber:800,obsidian:880,coral:960,celadon:1040,frost:1120,bronze:1200,plum:1280,ivory:1360,azure:1440,imperial:1600};
   function showShop(){let html='<div class="shop-grid">';skinCatalog.filter(x=>x.id!=="classic").forEach(x=>{const owned=(profile.coinSkins||[]).includes(x.id)||(profile.xp||0)>=x.xp;const cost=shopPrices[x.id]||100;html+='<article class="shop-item"><strong>'+x.name+'</strong><small>'+(owned?"Owned":"Unlock with coins · "+cost)+'</small><button data-buy-skin="'+x.id+'" '+(owned||profile.coins<cost?"disabled":"")+'>'+(owned?"Owned":"Buy · "+cost+" coins")+'</button></article>'});html+='</div>';openModal("The imperial coin atelier","寶","<p>Spend earned coins on permanent tile collections. XP unlocks still work as before.</p><p><strong>Wallet:</strong> "+(profile.coins||0)+" coins</p>",html);modalExtra.querySelectorAll("[data-buy-skin]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.buySkin,cost=shopPrices[id]||100;if((profile.coins||0)<cost||(profile.coinSkins||[]).includes(id))return;profile.coins-=cost;profile.coinSkins.push(id);saveProfile();showShop()}))}
   function dailySpin(){if(profile.spinClaim===localDate()){openModal("Fortune already claimed","☯","<p>Your daily fortune has already been collected. Come back tomorrow.</p><p>Wallet: "+(profile.coins||0)+" coins.</p>");return}const coins=[20,35,50,75,100,150][Math.floor(Math.random()*6)],xp=[0,5,10,15][Math.floor(Math.random()*4)];profile.coins=(profile.coins||0)+coins;profile.xp=(profile.xp||0)+xp;profile.spinClaim=localDate();saveProfile();refreshV4();openModal("Fortune of the day","☯","<p>The fortune wheel grants you <strong>"+coins+" coins</strong>"+(xp?" and <strong>"+xp+" XP</strong>":"")+".</p><p>Your next spin is available tomorrow.</p>","<div class=\"fortune-seal\">✦ "+coins+" ✦</div>");}
-  function showBackup(){openModal("Progress backup","⇧","<p>Export your local profile, or inspect a backup before replacing progress on this device.</p>",'<button id="exportBackup">Download backup</button><label for="importBackup">CHOOSE A BACKUP TO PREVIEW</label><input id="importBackup" type="file" accept="application/json,.json"><div id="restorePreview" aria-live="polite"></div>');$("exportBackup").addEventListener("click",()=>{const payload={app:"Jade Dynasty Mahjong",version:7,exportedAt:new Date().toISOString(),profile:profile};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="jade-dynasty-backup-"+localDate()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});$("importBackup").addEventListener("change",event=>{const file=event.target.files&&event.target.files[0];if(!file)return;const preview=$("restorePreview");preview.textContent="Reading backup…";if(file.size>5*1024*1024){preview.textContent="Backup is larger than 5 MB. Choose a smaller file.";return}const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.app!=="Jade Dynasty Mahjong"||!data.profile||typeof data.profile!=="object"||Array.isArray(data.profile))throw new Error("This file is not a recognized Jade Dynasty backup.");if(!Number.isInteger(data.version)||data.version<5||data.version>7)throw new Error("Unsupported backup version. Supported versions: 5, 6 and 7.");const incoming=data.profile;const allowed=new Set(["wins","bestTime","totalScore","bestScore","dailyWins","xp","achievements","selectedSkin","coins","level200","campaignLevel","records","replays","questState","weekQuestState","avatar","loginClaim","loginStreak","coinSkins","spinClaim","resume","dailyStreak","dailyLast","bestTimedScore","environment","effects","motion","contrast","colorblind","haptics","survivalHints","tileScale","tutorialComplete","notifiedWins","lastPlayedAt","totalStars","levelStars","dailyResults","dailyResultDates"]);const safe={};for(const key of allowed){if(!(key in incoming))continue;const value=incoming[key];if(["wins","totalScore","bestScore","xp","coins","level200","campaignLevel","loginStreak","tileScale","bestTime","lastPlayedAt"].includes(key)&&value!==null&&typeof value!=="number"&&typeof value!=="string")throw new Error("Invalid value in "+key+".");if(["records","replays","achievements","dailyWins","coinSkins","notifiedWins","dailyResultDates"].includes(key)&&!Array.isArray(value))throw new Error("Invalid list in "+key+".");if(["levelStars","dailyResults"].includes(key)&&(typeof value!=="object"||value===null||Array.isArray(value)))throw new Error("Invalid data in "+key+".");safe[key]=value}if(safe.resume!==undefined&&safe.resume!==null){if(typeof safe.resume!=="object"||!Array.isArray(safe.resume.tiles)||safe.resume.tiles.length<2||safe.resume.tiles.length>200)throw new Error("The saved board in this backup is invalid.");const validTiles=safe.resume.tiles.every(t=>t&&typeof t==="object"&&("id"in t)&&("row"in t)&&("col"in t)&&("face"in t)&&typeof t.removed==="boolean");if(!validTiles)throw new Error("The saved board contains invalid tiles.")}preview.innerHTML='<div class="restore-preview"><strong>Backup ready to restore</strong><p>Version '+data.version+' · '+(safe.wins||0)+' wins · Campaign level '+(safe.level200||safe.campaignLevel||1)+' · '+(safe.coins||0)+' coins</p><p>Saved garden: '+(safe.resume?"Included":"Not included")+'</p><p>This will replace matching progress fields on this device. Other settings and fields will remain unchanged.</p><div class="restore-actions"><button id="confirmRestore">Confirm restore</button><button id="cancelRestore">Cancel</button></div></div>';$("cancelRestore").addEventListener("click",()=>{preview.textContent="Restore cancelled. Your current progress is unchanged."});$("confirmRestore").addEventListener("click",()=>{profile={...profile,...safe};profile.coinSkins=Array.isArray(profile.coinSkins)?profile.coinSkins:[];profile.records=Array.isArray(profile.records)?profile.records.slice(0,100):[];profile.replays=Array.isArray(profile.replays)?profile.replays.slice(-20):[];profile.achievements=Array.isArray(profile.achievements)?profile.achievements:[];profile.level200=Math.max(1,Math.min(500,Number(profile.level200||profile.campaignLevel||1)));profile.tileScale=Math.max(.85,Math.min(1.2,Number(profile.tileScale||1)));saveProfile();refreshV4();preview.innerHTML="<p><strong>Restore complete.</strong> Your profile has been updated. Reload the page to reopen a restored active board.</p>"})}catch(err){preview.textContent=String(err.message||err)}};reader.onerror=()=>{preview.textContent="The selected file could not be read."};reader.readAsText(file)});}
+  function showBackup(){openModal("Progress backup","⇧","<p>Export your local profile, or inspect a backup before replacing progress on this device.</p>",'<button id="exportBackup">Download backup</button><label for="importBackup">CHOOSE A BACKUP TO PREVIEW</label><input id="importBackup" type="file" accept="application/json,.json"><div id="restorePreview" aria-live="polite"></div>');$("exportBackup").addEventListener("click",()=>{const payload={app:"Jade Dynasty Mahjong",version:8,exportedAt:new Date().toISOString(),profile:profile};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="jade-dynasty-backup-"+localDate()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});$("importBackup").addEventListener("change",event=>{const file=event.target.files&&event.target.files[0];if(!file)return;const preview=$("restorePreview");preview.textContent="Reading backup…";if(file.size>5*1024*1024){preview.textContent="Backup is larger than 5 MB. Choose a smaller file.";return}const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.app!=="Jade Dynasty Mahjong"||!data.profile||typeof data.profile!=="object"||Array.isArray(data.profile))throw new Error("This file is not a recognized Jade Dynasty backup.");if(!Number.isInteger(data.version)||data.version<5||data.version>8)throw new Error("Unsupported backup version. Supported versions: 5, 6 and 7.");const incoming=data.profile;const allowed=new Set(["wins","bestTime","totalScore","bestScore","dailyWins","xp","achievements","selectedSkin","coins","level200","campaignLevel","records","replays","questState","weekQuestState","avatar","loginClaim","loginStreak","coinSkins","spinClaim","resume","dailyStreak","dailyLast","bestTimedScore","environment","effects","motion","contrast","colorblind","haptics","survivalHints","tileScale","tutorialComplete","notifiedWins","lastPlayedAt","totalStars","levelStars","dailyResults","dailyResultDates"]);const safe={};for(const key of allowed){if(!(key in incoming))continue;const value=incoming[key];if(["wins","totalScore","bestScore","xp","coins","level200","campaignLevel","loginStreak","tileScale","bestTime","lastPlayedAt"].includes(key)&&value!==null&&typeof value!=="number"&&typeof value!=="string")throw new Error("Invalid value in "+key+".");if(["records","replays","achievements","dailyWins","coinSkins","notifiedWins","dailyResultDates"].includes(key)&&!Array.isArray(value))throw new Error("Invalid list in "+key+".");if(["levelStars","dailyResults"].includes(key)&&(typeof value!=="object"||value===null||Array.isArray(value)))throw new Error("Invalid data in "+key+".");safe[key]=value}if(safe.resume!==undefined&&safe.resume!==null){if(typeof safe.resume!=="object"||!Array.isArray(safe.resume.tiles)||safe.resume.tiles.length<2||safe.resume.tiles.length>200)throw new Error("The saved board in this backup is invalid.");const validTiles=safe.resume.tiles.every(t=>t&&typeof t==="object"&&("id"in t)&&("row"in t)&&("col"in t)&&("face"in t)&&typeof t.removed==="boolean");if(!validTiles)throw new Error("The saved board contains invalid tiles.")}preview.innerHTML='<div class="restore-preview"><strong>Backup ready to restore</strong><p>Version '+data.version+' · '+(safe.wins||0)+' wins · Campaign level '+(safe.level200||safe.campaignLevel||1)+' · '+(safe.coins||0)+' coins</p><p>Saved garden: '+(safe.resume?"Included":"Not included")+'</p><p>This will replace matching progress fields on this device. Other settings and fields will remain unchanged.</p><div class="restore-actions"><button id="confirmRestore">Confirm restore</button><button id="cancelRestore">Cancel</button></div></div>';$("cancelRestore").addEventListener("click",()=>{preview.textContent="Restore cancelled. Your current progress is unchanged."});$("confirmRestore").addEventListener("click",()=>{profile={...profile,...safe};profile.coinSkins=Array.isArray(profile.coinSkins)?profile.coinSkins:[];profile.records=Array.isArray(profile.records)?profile.records.slice(0,100):[];profile.replays=Array.isArray(profile.replays)?profile.replays.slice(-20):[];profile.achievements=Array.isArray(profile.achievements)?profile.achievements:[];profile.level200=Math.max(1,Math.min(1000,Number(profile.level200||profile.campaignLevel||1)));profile.tileScale=Math.max(.85,Math.min(1.2,Number(profile.tileScale||1)));saveProfile();refreshV4();preview.innerHTML="<p><strong>Restore complete.</strong> Your profile has been updated. Reload the page to reopen a restored active board.</p>"})}catch(err){preview.textContent=String(err.message||err)}};reader.onerror=()=>{preview.textContent="The selected file could not be read."};reader.readAsText(file)});}
   function toggleFullscreen(){if(!document.fullscreenElement){const target=document.documentElement;if(target.requestFullscreen)target.requestFullscreen().catch(()=>setMessage("Full-screen mode is not available in this browser."));else setMessage("Full-screen mode is not supported here.")}else if(document.exitFullscreen)document.exitFullscreen()}
   function refreshV5(){const wallet=$("walletCount");if(wallet)wallet.textContent=String(profile.coins||0);const spin=$("spinSummary");if(spin)spin.textContent=profile.spinClaim===localDate()?"Today's fortune collected":"One free spin today";const hasResume=!!(profile.resume&&Array.isArray(profile.resume.tiles));const resume=$("landingResumeButton");if(resume){resume.disabled=!hasResume;resume.hidden=!hasResume}const last=$("lastPlayedSummary");if(last)last.textContent=hasResume?"Continue your saved "+(profile.resume.gameMode||"garden")+" · "+(profile.resume.tiles.filter(t=>!t.removed).length/2)+" pairs remain.":(profile.lastPlayedAt?"Last played "+new Date(profile.lastPlayedAt).toLocaleDateString():"Your next quiet moment is one match away.");const calendar=$("loginCalendarSummary");if(calendar)calendar.textContent=(profile.loginStreak||0)+" day streak · "+(profile.loginClaim===localDate()?"Today's reward collected":"Daily reward available");const audit=$("boardAudit");if(audit)audit.textContent=profile.lastBoardAudit&&profile.lastBoardAudit.verified?"Board generator verified":"Solvable board generator"}
   function showV5Settings(){showV4Settings();modalExtra.insertAdjacentHTML("beforeend",'<p class="settings-note">V6 comfort & accessibility</p><label for="tileScaleSelect">TILE SIZE</label><select id="tileScaleSelect"><option value="0.85">Compact</option><option value="1">Standard</option><option value="1.2">Large</option></select><button id="applyTileScale">Apply tile size</button><p class="settings-note">V5 mobile tools</p><button id="settingsFullscreen">Toggle full screen</button><button id="settingsBackup">Backup / restore progress</button>');$("tileScaleSelect").value=String(profile.tileScale||1);$("applyTileScale").addEventListener("click",()=>{profile.tileScale=Number($("tileScaleSelect").value);document.documentElement.style.setProperty("--tile-scale",String(profile.tileScale));saveProfile();if(board)render();setMessage("Tile size updated.")});$("settingsFullscreen").addEventListener("click",toggleFullscreen);$("settingsBackup").addEventListener("click",showBackup)}
@@ -130,18 +131,18 @@
   const v5BaseUpdate=updateProgress;
   updateProgress=function(){v5BaseUpdate();refreshV5()};
 
-  profile.coins=profile.coins||0;profile.level200=Math.max(1,Math.min(500,profile.level200||profile.campaignLevel||1));profile.records=profile.records||[];profile.replays=profile.replays||[];profile.questState=profile.questState||{};profile.avatar=profile.avatar||"龍";profile.loginClaim=profile.loginClaim||"";
+  profile.coins=profile.coins||0;profile.level200=Math.max(1,Math.min(1000,profile.level200||profile.campaignLevel||1));profile.records=profile.records||[];profile.replays=profile.replays||[];profile.questState=profile.questState||{};profile.avatar=profile.avatar||"龍";profile.loginClaim=profile.loginClaim||"";
   function dayKey(offset=0){const d=new Date();d.setDate(d.getDate()+offset);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
   function questState(){const key=localDate();if(profile.questState.date!==key){profile.questState={date:key,progress:{pairs:0,wins:0,hints:0,streak:0},claimed:[]}}return profile.questState}
   function updateQuest(id,n=1){const q=questState();q.progress[id]=Math.max(q.progress[id]||0,n);saveProfile();refreshV4()}
-  function refreshV4(){if(!$("worldSummary"))return;const lv=profile.level200||1;$("worldSummary").textContent=(Math.ceil(lv/34))+" of 15 regions · Level "+lv+"/500";const q=questState();const done=questDefs.filter(x=>(q.progress[x.id]||0)>=x.goal).length;$("questSummary").textContent=done+" of 4 daily quests ready";$("rewardSummary").textContent=profile.loginClaim===localDate()?"Today's reward collected":"Claim today's reward";if($("campaignProgress"))$("campaignProgress").textContent="Level "+(profile.campaignLevel||1)+" · V5 journey "+lv+"/500";if(typeof refreshV5==="function")refreshV5()}
+  function refreshV4(){if(!$("worldSummary"))return;const lv=profile.level200||1;$("worldSummary").textContent=(Math.ceil(lv/34))+" of 30 regions · Level "+lv+"/1000";const q=questState();const done=questDefs.filter(x=>(q.progress[x.id]||0)>=x.goal).length;$("questSummary").textContent=done+" of 4 daily quests ready";$("rewardSummary").textContent=profile.loginClaim===localDate()?"Today's reward collected":"Claim today's reward";if($("campaignProgress"))$("campaignProgress").textContent="Level "+(profile.campaignLevel||1)+" · V5 journey "+lv+"/500";if(typeof refreshV5==="function")refreshV5()}
 
   function saveReplay(mode,points,seconds){if(!gameLog.length)return;profile.replays.push({mode,score:points,time:seconds,date:localDate(),moves:gameLog.slice()});profile.replays=profile.replays.slice(-20);saveProfile()}
   function showReplay(){const replay=profile.replays[profile.replays.length-1];if(!replay){openModal("Replay theatre","▶","<p>Complete a board to create your first replay.</p>");return}replayIndex=0;openModal("Replay theatre","▶","<p>Review the matching moves from "+replay.date+".</p>",'<div id="replayStep" class="quest-card"></div><button id="replayPrev">Previous move</button><button id="replayNext">Next move</button>');const draw=()=>{const m=replay.moves[replayIndex];$("replayStep").innerHTML="<strong>Move "+(replayIndex+1)+" / "+replay.moves.length+"</strong><p>"+m.pair+" · "+m.time+" · "+m.score+" points</p>";$("replayPrev").disabled=replayIndex===0;$("replayNext").disabled=replayIndex>=replay.moves.length-1};$("replayPrev").addEventListener("click",()=>{replayIndex=Math.max(0,replayIndex-1);draw()});$("replayNext").addEventListener("click",()=>{replayIndex=Math.min(replay.moves.length-1,replayIndex+1);draw()});draw()}
   function recordRun(mode,points,pairs,seconds){profile.records.push({mode,score:points,pairs,time:seconds,date:localDate()});profile.records.sort((a,b)=>b.score-a.score);profile.records=profile.records.slice(0,30);profile.coins=(profile.coins||0)+Math.max(5,Math.floor(points/100));saveProfile()}
   function startV4Mode(mode,continuing=false){gameMode=mode;if(mode==="duel"){duelTurn=0;duelScores=[0,0]}survivalMistakes=0;profile.survivalHints=0;if(!continuing){runScore=0;runPairs=0;endlessStage=1}makeGame({layout:"classic",timed:mode==="timed",keepMode:true});if(mode==="duel")setMessage("Player 1 begins · Match a pair to earn 100 points.");if(mode==="survival")setMessage("Survival: three mismatches end the run. Hints are limited.");if(mode==="endless")setMessage("Endless garden: clear a board to continue your run.");if(mode==="timed")setMessage("Three-minute speed challenge started.");}
-  function showWorld(){let html='<div class="region-grid">';regionNames.forEach((name,i)=>{const first=i*34+1,last=Math.min(500,first+33),unlocked=(profile.level200||1)>=first;html+='<button class="region-card" data-region="'+i+'" '+(!unlocked?"disabled":"")+'><strong>'+(i+1)+". "+name+'</strong><small>Levels '+first+"–"+last+(unlocked?" · Unlocked":" · Locked")+'</small></button>'});html+='</div>';openModal("The fifteen realms","地","<p>Journey through fifteen regions and five hundred gardens. Clear each level to unlock the next.</p><p><strong>Progress:</strong> "+(profile.level200||1)+" / 500</p>",html,"Continue");modalExtra.querySelectorAll("[data-region]").forEach(b=>b.addEventListener("click",()=>{const n=Number(b.dataset.region);profile.level200=Math.max(profile.level200||1,n*34+1);profile.campaignLevel=profile.level200;campaignLevel=profile.level200;saveProfile();startV4Campaign()}));}
-  function startV4Campaign(){campaignLevel=Math.min(500,profile.level200||1);profile.campaignLevel=campaignLevel;gameMode="campaign";difficulty=campaignLevel>140?"expert":campaignLevel>60?"standard":"easy";makeGame({layout:campaignLevel%3===1?"classic":campaignLevel%3===2?"pavilion":"butterfly",campaign:true});setMessage(campaignLevel%10===0?"BOSS GARDEN · Region "+Math.ceil(campaignLevel/34)+" · Clear the board for a bonus reward.":"Region "+Math.ceil(campaignLevel/34)+" · Garden "+campaignLevel+" of 500.")}
+  function showWorld(){let html='<div class="region-grid">';regionNames.forEach((name,i)=>{const first=i*34+1,last=Math.min(1000,first+33),unlocked=(profile.level200||1)>=first;html+='<button class="region-card" data-region="'+i+'" '+(!unlocked?"disabled":"")+'><strong>'+(i+1)+". "+name+'</strong><small>Levels '+first+"–"+last+(unlocked?" · Unlocked":" · Locked")+'</small></button>'});html+='</div>';openModal("The fifteen realms","地","<p>Journey through fifteen regions and five hundred gardens. Clear each level to unlock the next.</p><p><strong>Progress:</strong> "+(profile.level200||1)+" / 1000</p>",html,"Continue");modalExtra.querySelectorAll("[data-region]").forEach(b=>b.addEventListener("click",()=>{const n=Number(b.dataset.region);profile.level200=Math.max(profile.level200||1,n*34+1);profile.campaignLevel=profile.level200;campaignLevel=profile.level200;saveProfile();startV4Campaign()}));}
+  function startV4Campaign(){campaignLevel=Math.min(1000,profile.level200||1);profile.campaignLevel=campaignLevel;gameMode="campaign";difficulty=campaignLevel>140?"expert":campaignLevel>60?"standard":"easy";makeGame({layout:campaignLevel%3===1?"classic":campaignLevel%3===2?"pavilion":"butterfly",campaign:true});setMessage(campaignLevel%10===0?"BOSS GARDEN · Region "+Math.ceil(campaignLevel/34)+" · Clear the board for a bonus reward.":"Region "+Math.ceil(campaignLevel/34)+" · Garden "+campaignLevel+" of 1000.")}
   function showQuests(){const q=questState();let html="";questDefs.forEach(x=>{const p=Math.min(x.goal,q.progress[x.id]||0),claimed=q.claimed.includes(x.id);html+='<div class="quest-card"><strong>'+x.name+'</strong><small>'+x.desc+" · "+p+"/"+x.goal+" · Reward "+x.reward+" coins"+(claimed?" · Claimed":"")+'</small><div class="quest-track"><span style="width:'+(p/x.goal*100)+'%"></span></div>'+(p>=x.goal&&!claimed?'<button class="claim-button" data-quest="'+x.id+'">Claim '+x.reward+' coins</button>':"")+'</div>'});openModal("Daily & weekly quests","卷","<p>Complete today's missions to earn coins. Daily quests refresh with the calendar.</p><p><strong>Wallet:</strong> "+(profile.coins||0)+" coins</p>",html);modalExtra.querySelectorAll("[data-quest]").forEach(b=>b.addEventListener("click",()=>{const x=questDefs.find(v=>v.id===b.dataset.quest);const state=questState();if(x&&!state.claimed.includes(x.id)&&(state.progress[x.id]||0)>=x.goal){state.claimed.push(x.id);profile.coins=(profile.coins||0)+x.reward;saveProfile();showQuests()}}))}
   function claimDaily(){if(profile.loginClaim===localDate()){openModal("Daily treasure","寶","<p>You have already collected today's login reward.</p><p>Wallet: <strong>"+(profile.coins||0)+" coins</strong></p>");return}const yesterday=dayKey(-1);profile.loginStreak=profile.loginClaim===yesterday?(profile.loginStreak||0)+1:1;const reward=25+Math.min(100,profile.loginStreak*5);profile.coins=(profile.coins||0)+reward;profile.xp=(profile.xp||0)+10;profile.loginClaim=localDate();saveProfile();openModal("Daily treasure claimed","寶","<p>You received <strong>"+reward+" coins</strong> and <strong>10 XP</strong>.</p><p>Login streak: "+profile.loginStreak+" days.</p><p>Wallet: "+profile.coins+" coins.</p>");refreshV4()}
   function showLeaderboard(){const rows=profile.records.slice(0,10);let html=rows.length?'<ol>'+rows.map(r=>'<li><strong>'+r.score+'</strong> · '+r.mode+' · '+r.pairs+' pairs · '+formatTime(r.time)+' <small>'+r.date+'</small></li>').join("")+'</ol>':'<p>No recorded runs yet. Complete a game to enter your personal hall of fame.</p>';openModal("Hall of fame","榜","<p>Your best local scores across game modes.</p>",html+'<button id="replayButton">Review latest replay</button>');$("replayButton").addEventListener("click",showReplay)}
@@ -154,7 +155,7 @@
   const v4MakeGame=makeGame;
   makeGame=function(opts={}){if(!opts.keepMode){if(!opts.campaign&&!opts.timed)gameMode=opts.isDaily?"daily":"classic"}v4MakeGame(opts);gameLog=[];survivalMistakes=0;if(gameMode!=="endless"||!opts.keepMode){runPairs=0;runScore=0}refreshV4();if(opts.showGame!==false)showGameScreen()};
   const v3Win=win;
-  win=function(){const finishedMode=gameMode;const finalScore=score,finalPairs=tiles.length/2,completedCampaignLevel=campaignLevel;saveReplay(finishedMode,finalScore,elapsed);v3Win();updateQuest("wins",Math.min(2,(questState().progress.wins||0)+1));const w=weeklyState();w.progress.wins=(w.progress.wins||0)+1;recordRun(finishedMode,finalScore,finalPairs,elapsed);if(finishedMode==="campaign"){profile.level200=Math.min(500,(profile.level200||1)+1);profile.campaignLevel=profile.level200;campaignLevel=profile.level200;const bossBonus=completedCampaignLevel%10===0?150:0;if(bossBonus){profile.coins=(profile.coins||0)+bossBonus;modalContent.innerHTML+='<p><strong>Boss garden defeated:</strong> +'+bossBonus+' bonus coins!</p>'}saveProfile();modalContent.innerHTML+='<p><strong>Realm progress:</strong> '+(profile.level200-1)+' / 500 gardens cleared.</p>'}if(finishedMode==="endless"){endlessStage++;const bonus=25*endlessStage;profile.coins=(profile.coins||0)+bonus;saveProfile();modalContent.innerHTML+='<p><strong>Endless stage '+(endlessStage-1)+' cleared!</strong> +'+bonus+' bonus coins.</p>';modalAction.textContent="Next endless stage";}if(finishedMode==="duel")modalContent.innerHTML+="<p><strong>Player 1:</strong> "+duelScores[0]+" points · <strong>Player 2:</strong> "+duelScores[1]+" points.</p><p><strong>"+(duelScores[0]===duelScores[1]?"It is a tie!":duelScores[0]>duelScores[1]?"Player 1 wins!":"Player 2 wins!")+"</strong></p>";if(finishedMode==="survival")modalContent.innerHTML+='<p>Survival run complete with '+runPairs+' pairs.</p>';refreshV4()};
+  win=function(){const finishedMode=gameMode;const finalScore=score,finalPairs=tiles.length/2,completedCampaignLevel=campaignLevel;saveReplay(finishedMode,finalScore,elapsed);v3Win();updateQuest("wins",Math.min(2,(questState().progress.wins||0)+1));const w=weeklyState();w.progress.wins=(w.progress.wins||0)+1;recordRun(finishedMode,finalScore,finalPairs,elapsed);if(finishedMode==="campaign"){profile.level200=Math.min(1000,(profile.level200||1)+1);profile.campaignLevel=profile.level200;campaignLevel=profile.level200;const bossBonus=completedCampaignLevel%10===0?150:0;if(bossBonus){profile.coins=(profile.coins||0)+bossBonus;modalContent.innerHTML+='<p><strong>Boss garden defeated:</strong> +'+bossBonus+' bonus coins!</p>'}saveProfile();modalContent.innerHTML+='<p><strong>Realm progress:</strong> '+(profile.level200-1)+' / 500 gardens cleared.</p>'}if(finishedMode==="endless"){endlessStage++;const bonus=25*endlessStage;profile.coins=(profile.coins||0)+bonus;saveProfile();modalContent.innerHTML+='<p><strong>Endless stage '+(endlessStage-1)+' cleared!</strong> +'+bonus+' bonus coins.</p>';modalAction.textContent="Next endless stage";}if(finishedMode==="duel")modalContent.innerHTML+="<p><strong>Player 1:</strong> "+duelScores[0]+" points · <strong>Player 2:</strong> "+duelScores[1]+" points.</p><p><strong>"+(duelScores[0]===duelScores[1]?"It is a tie!":duelScores[0]>duelScores[1]?"Player 1 wins!":"Player 2 wins!")+"</strong></p>";if(finishedMode==="survival")modalContent.innerHTML+='<p>Survival run complete with '+runPairs+' pairs.</p>';refreshV4()};
   const v3Hint=hint;
   hint=function(){if(gameMode==="survival"&&((profile.survivalHints||0)>=2)){setMessage("Survival mode allows only two hints.");return}if(gameMode==="survival")profile.survivalHints=(profile.survivalHints||0)+1;v3Hint();updateQuest("hints",Math.min(2,(questState().progress.hints||0)+1))};
   const v6WinNotify=win;
@@ -352,7 +353,7 @@
     modalExtra.querySelectorAll("[data-day]").forEach(button=>button.addEventListener("click",()=>{v8DailyReplayDate=button.dataset.day;v8ArchiveReplayPending=true;makeGame({layout:"classic",isDaily:true,showGame:true});setMessage(button.dataset.day===today?"Today’s daily challenge is ready.":"Replay daily challenge · "+button.dataset.day)}));
   }
   const v8OldShowWorld=showWorld;
-  showWorld=function(){v8OldShowWorld();modalExtra.querySelectorAll("[data-region]").forEach((button,index)=>{const first=index*34+1,last=Math.min(500,first+33);let stars=0;for(let level=first;level<=last;level++)stars+=(profile.levelStars||{})[level]||0;const extra=document.createElement("small");extra.className="v8-region-stars";extra.textContent="★ "+stars+" / "+((last-first+1)*3)+" stars";button.appendChild(extra)})};
+  showWorld=function(){v8OldShowWorld();modalExtra.querySelectorAll("[data-region]").forEach((button,index)=>{const first=index*34+1,last=Math.min(1000,first+33);let stars=0;for(let level=first;level<=last;level++)stars+=(profile.levelStars||{})[level]||0;const extra=document.createElement("small");extra.className="v8-region-stars";extra.textContent="★ "+stars+" / "+((last-first+1)*3)+" stars";button.appendChild(extra)})};
   const v8OldProfile=showProfile;
   showProfile=function(){
     v8OldProfile();
@@ -366,7 +367,7 @@
   const v8FeaturePanel=document.querySelector(".feature-panel");if(v8FeaturePanel)v8FeaturePanel.appendChild(v8AuditButton);
   v8AuditButton.addEventListener("click",()=>{
     const checks=Object.keys(layouts).map(name=>{const count=layouts[name].rows.reduce((sum,row)=>sum+row.length,0);return{name,count,pairs:count/2,valid:count>=2&&count%2===0}});
-    const campaignValid=Array.from({length:500},(_,i)=>i+1).every(level=>["classic","pavilion","butterfly"][((level%3)+2)%3]!==undefined);
+    const campaignValid=Array.from({length:1000},(_,i)=>i+1).every(level=>["classic","pavilion","butterfly"][((level%3)+2)%3]!==undefined);
     let report='<div class="v8-audit">';checks.forEach(x=>report+='<p><strong>'+(x.valid?"✓":"✕")+' '+x.name.toUpperCase()+'</strong> · '+x.count+' tiles · '+x.pairs+' pairs</p>');
     report+='<p><strong>'+(campaignValid?"✓":"✕")+' CAMPAIGN ROTATION</strong> · 500 levels map to the three built-in layouts</p><p><strong>'+(checks.every(x=>x.valid)&&campaignValid?"✓ STRUCTURAL CHECKS PASSED":"✕ CHECK FAILED")+'</strong></p><small>Structural check only; it does not simulate 500 complete games or browser/device behavior.</small></div>';
     openModal("Puzzle reliability audit","✓","<p>Built-in board structure and campaign layout mapping.</p>",report);
@@ -743,5 +744,268 @@
 
   // Keep the legacy install control and the minimal landing page unchanged.
   updateStats();
+
+
+  // V12: expanded campaign, academy, boss challenges, themes, replay and recovery.
+  layouts.dragon={label:"DRAGON",rows:[[2,3,4,5],[1,2,3,4,5,6],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[1,2,3,4,5,6],[2,3,4,5]]};
+  layouts.pagoda={label:"PAGODA",rows:[[2,3,4,5],[1,2,3,4,5,6],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[1,2,3,4,5,6],[2,3,4,5]]};
+  const v12CampaignNames=["Silver Pavilion","Ivory Coast","Obsidian Reach","Rosewater Vale","Thunder Peaks","Amber Expanse","Pearl Archipelago","Sunfire Kingdom","Mistwood Realm","Jade Frontier","Starlight Basin","Azure Peninsula","Cypress Dominion","Moonstone Marches","The Celestial Gate"];
+  const v12OriginalShowCampaign=showCampaign;
+  showCampaign=function(){
+    const first=Math.max(1,Math.floor((campaignLevel-1)/50)*50+1),last=Math.min(1000,first+49);
+    let grid='<div class="level-grid v12-level-grid">';
+    for(let level=first;level<=last;level++){
+      const done=level<campaignLevel,current=level===campaignLevel;
+      grid+='<button class="level-button '+(done?"done ":"")+(current?"current":"")+'" data-level="'+level+'" '+(level>campaignLevel?"disabled":"")+'>'+level+'</button>';
+    }
+    grid+='</div>';
+    const realm=regionNames[Math.min(29,Math.floor((campaignLevel-1)/34))]||"The Celestial Gate";
+    openModal("The thousand gardens","百","<p><strong>"+realm+"</strong> · Showing gardens "+first+"–"+last+".</p><p>Completed: "+(campaignLevel-1)+" · Current: "+campaignLevel+" / 1000</p>",grid,"Enter garden");
+    modalExtra.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>{
+      campaignLevel=Number(b.dataset.level);profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();startCampaign();
+    }));
+  };
+  const v12OldWorld=showWorld;
+  showWorld=function(){
+    let html='<div class="region-grid v12-region-grid">';
+    regionNames.forEach((name,i)=>{
+      const first=i*34+1,last=Math.min(1000,first+33),unlocked=(profile.level200||1)>=first;
+      html+='<button class="region-card" data-region="'+i+'" '+(!unlocked?"disabled":"")+'><strong>'+(i+1)+". "+name+'</strong><small>Gardens '+first+"–"+last+(unlocked?" · Unlocked":" · Locked")+'</small></button>';
+    });
+    html+='</div>';
+    openModal("Thirty realms","地","<p>Explore 30 realms and 1,000 gardens. Each realm contains up to 34 levels.</p><p><strong>Progress:</strong> "+(profile.level200||1)+" / 1000</p>",html,"Continue");
+    modalExtra.querySelectorAll("[data-region]").forEach(b=>b.addEventListener("click",()=>{
+      const n=Number(b.dataset.region);profile.level200=Math.max(profile.level200||1,n*34+1);
+      profile.campaignLevel=profile.level200;campaignLevel=profile.level200;saveProfile();startV4Campaign();
+    }));
+  };
+  const v12OldStartV4=startV4Campaign;
+  startV4Campaign=function(){
+    campaignLevel=Math.min(1000,profile.level200||1);profile.campaignLevel=campaignLevel;gameMode="campaign";
+    difficulty=campaignLevel>700?"grandmaster":campaignLevel>350?"expert":campaignLevel>120?"standard":"easy";
+    makeGame({layout:campaignLevel%3===1?"classic":campaignLevel%3===2?"pavilion":"butterfly",campaign:true});
+    setMessage(campaignLevel%25===0?"BOSS GARDEN · "+(regionNames[Math.min(29,Math.floor((campaignLevel-1)/34))])+" · Two mistake allowance.":"Realm "+Math.ceil(campaignLevel/34)+" · Garden "+campaignLevel+" of 1000.");
+  };
+  const v12OldStartCampaign=startCampaign;
+  startCampaign=function(){
+    campaignLevel=Math.min(1000,profile.level200||campaignLevel||1);
+    gameMode="campaign";
+    difficulty=campaignLevel>700?"grandmaster":campaignLevel>350?"expert":campaignLevel>120?"standard":"easy";
+    makeGame({layout:campaignLevel%3===1?"classic":campaignLevel%3===2?"pavilion":"butterfly",campaign:true});
+    setMessage(campaignLevel%25===0?"BOSS GARDEN · Two mistake allowance.":"Campaign garden "+campaignLevel+" of 1000.");
+  };
+  const v12OldRefreshV4=refreshV4;
+  refreshV4=function(){
+    v12OldRefreshV4();
+    if($("worldSummary"))$("worldSummary").textContent=Math.ceil((profile.level200||1)/34)+" of 30 realms · Level "+(profile.level200||1)+"/1000";
+    if($("campaignProgress"))$("campaignProgress").textContent="Level "+(profile.campaignLevel||1)+" · V12 journey "+(profile.level200||1)+"/1000";
+  };
+  const v12OldRefreshV3=refreshV3;
+  refreshV3=function(){
+    v12OldRefreshV3();
+    if($("campaignProgress"))$("campaignProgress").textContent="Level "+campaignLevel+" of 1000 · "+(campaignLevel>=1000?"Final chapter":"Next: "+(campaignLevel+1));
+  };
+
+  // Two additional board layouts use the same verified generator as the classics.
+  const v12OldShowSettings=showSettings;
+  showSettings=function(){
+    v12OldShowSettings();
+    const layoutSelect=$("layoutSelect");
+    if(layoutSelect){
+      if(!layoutSelect.querySelector('option[value="dragon"]'))layoutSelect.insertAdjacentHTML("beforeend",'<option value="dragon">Dragon · 26 pairs</option><option value="pagoda">Pagoda · 22 pairs</option>');
+      layoutSelect.value=currentLayout;
+    }
+    const extra=modalExtra;
+    if(extra&&!$("v12ThemeSelect")){
+      extra.insertAdjacentHTML("beforeend",'<label for="v12ThemeSelect">THEME STUDIO</label><select id="v12ThemeSelect"><option value="jade">Jade dynasty</option><option value="midnight">Midnight blue</option><option value="rose">Rosewood</option><option value="dawn">Dawn silk</option><option value="orchid">Orchid garden</option><option value="obsidian">Obsidian palace</option></select><button id="v12ApplyTheme">Apply theme</button>');
+      $("v12ThemeSelect").value=profile.v12Theme||document.body.dataset.theme||"jade";
+      $("v12ApplyTheme").onclick=()=>v12ApplyTheme($("v12ThemeSelect").value);
+    }
+  };
+  function v12ApplyTheme(theme){
+    const allowed=["jade","midnight","rose","dawn","orchid","obsidian"];
+    if(!allowed.includes(theme))theme="jade";
+    profile.v12Theme=theme;document.body.dataset.theme=theme;saveProfile();
+    showToast("Theme applied · "+theme.charAt(0).toUpperCase()+theme.slice(1));
+  }
+  if(profile.v12Theme)v12ApplyTheme(profile.v12Theme);
+  skinCatalog.push(
+    {id:"moonstone",name:"Moonstone glass · rare",xp:8500},
+    {id:"jadefire",name:"Jadefire dragon · rare",xp:10000},
+    {id:"starlight",name:"Starlight porcelain · rare",xp:12500},
+    {id:"crane",name:"Silver crane · rare",xp:15000}
+  );
+  achievementCatalog.push(
+    ["v12-academy","Patient student","Complete the strategy academy."],
+    ["v12-boss","Dragon slayer","Clear a boss challenge."],
+    ["v12-campaign-1000","Thousand gardens","Complete all 1,000 campaign gardens."],
+    ["v12-collector","Treasury keeper","Unlock a V12 rare tile finish."]
+  );
+
+  // Strategy academy: short interactive lessons with an actionable board checklist.
+  function v12Academy(){
+    const lessons=[
+      ["The freedom rule","A tile is selectable only when it is not covered and at least one horizontal side is open. A matching face alone is not enough."],
+      ["Read both sides","Before choosing a tile, check the tile immediately to its left and right. If both sides are occupied, it is blocked."],
+      ["Protect future choices","When several matches are available, prefer pairs that expose new edges or open a crowded row. Avoid removing a pair that isolates a useful tile."],
+      ["Use the guide wisely","The live solution guide can test whether the remaining arrangement has a complete legal route. It highlights a move but never plays it for you."],
+      ["Build a clean clear","For a Platinum-style run, avoid hints, shuffles and undo. Take a moment to scan the board before committing to each pair."]
+    ];
+    let index=0;
+    const extra='<div class="v12-lesson"><div class="v12-lesson-count" id="v12LessonCount"></div><h3 id="v12LessonTitle"></h3><p id="v12LessonText"></p><div class="v12-lesson-actions"><button id="v12LessonPrev">Previous</button><button id="v12LessonNext">Next lesson</button></div></div>';
+    openModal("Mahjong strategy academy","學","<p>Five short lessons for reading the board and planning safer matches.</p>",extra,"Finish academy");
+    function draw(){
+      $("v12LessonCount").textContent="LESSON "+(index+1)+" / "+lessons.length;
+      $("v12LessonTitle").textContent=lessons[index][0];$("v12LessonText").textContent=lessons[index][1];
+      $("v12LessonPrev").disabled=index===0;$("v12LessonNext").textContent=index===lessons.length-1?"Review first lesson":"Next lesson";
+    }
+    $("v12LessonPrev").onclick=()=>{index=Math.max(0,index-1);draw()};
+    $("v12LessonNext").onclick=()=>{index=index===lessons.length-1?0:index+1;draw()};
+    modalAction.onclick=()=>{profile.v12AcademyComplete=true;award("v12-academy");saveProfile();closeModal();showToast("Academy completed · Strategy lessons unlocked")};
+    draw();
+  }
+  const v12AcademyButton=document.createElement("button");
+  v12AcademyButton.className="feature-card";v12AcademyButton.id="v12AcademyButton";
+  v12AcademyButton.innerHTML='<span class="feature-symbol">學</span><span><strong>Strategy academy</strong><small>Five interactive lessons</small></span><b>↗</b>';
+  const v12FeaturePanel=document.querySelector(".feature-panel");if(v12FeaturePanel)v12FeaturePanel.appendChild(v12AcademyButton);
+  v12AcademyButton.addEventListener("click",v12Academy);
+
+  // Boss gardens: a two-mistake challenge on a larger board. The standard campaign remains unchanged.
+  let v12BossActive=false,v12BossMistakes=0,v12BossFailed=false;
+  function v12StartBoss(){
+    v12BossActive=true;v12BossMistakes=0;v12BossFailed=false;gameMode="boss";difficulty="grandmaster";
+    makeGame({layout:"dragon",difficulty:"grandmaster",keepMode:true});
+    setMessage("Dragon boss challenge · Clear the board with no more than two mismatched selections.");
+  }
+  const v12BossButton=document.createElement("button");
+  v12BossButton.className="feature-card";v12BossButton.id="v12BossButton";
+  v12BossButton.innerHTML='<span class="feature-symbol">龍</span><span><strong>Dragon boss challenge</strong><small>Grandmaster · two mistake limit</small></span><b>↗</b>';
+  const v12ModeGrid=document.querySelector(".v4-grid");if(v12ModeGrid)v12ModeGrid.appendChild(v12BossButton);
+  v12BossButton.addEventListener("click",v12StartBoss);
+  const v12OldMake=makeGame;
+  makeGame=function(opts={}){
+    if(!opts.keepMode&&opts.campaign!==true&&gameMode!=="boss")v12BossActive=false;
+    if(opts.keepMode&&gameMode==="boss")v12BossActive=true;
+    v12OldMake(opts);
+  };
+  const v12OldChoose=choose;
+  choose=function(id){
+    const target=tiles.find(t=>t.id===id);
+    const mismatch=!!(v12BossActive&&selected&&target&&selected.id!==target.id&&selected.face!==target.face);
+    v12OldChoose(id);
+    if(mismatch&&!v12BossFailed){
+      v12BossMistakes++;
+      if(v12BossMistakes>=2){
+        v12BossFailed=true;
+        if(timer){clearInterval(timer);timer=null}paused=true;saveResume();
+        openModal("Dragon challenge failed","龍","<p>The guardian allows two mismatches. Your garden is saved; retry when ready.</p>","", "Retry boss");
+        modalAction.onclick=v12StartBoss;
+      }else setMessage("First mistake recorded · one more mismatch ends this challenge.");
+    }
+  };
+  const v12OldWin=win;
+  win=function(){
+    const wasBoss=v12BossActive&&!v12BossFailed;
+    v12OldWin();
+    if(wasBoss){
+      profile.v12BossWins=(profile.v12BossWins||0)+1;profile.coins=(profile.coins||0)+300;
+      award("v12-boss");saveProfile();
+      modalContent.insertAdjacentHTML("beforeend","<p><strong>Dragon guardian defeated · +300 bonus coins.</strong></p>");
+      v12BossActive=false;
+    }
+    if(campaignMode&&campaignLevel>=1000)award("v12-campaign-1000");
+  };
+
+  // Replay theatre can browse all saved runs and inspect any move, not only the newest run.
+  function v12ReplayTheatre(){
+    const replays=(profile.replays||[]).slice().reverse();
+    if(!replays.length){openModal("Replay theatre","▶","<p>Complete a board to create your first replay.</p>");return}
+    let runIndex=0,moveIndex=0;
+    const extra='<label for="v12ReplaySelect">SAVED RUN</label><select id="v12ReplaySelect"></select><div class="v12-replay-card"><strong id="v12ReplayHeading"></strong><p id="v12ReplayMove"></p><div class="v12-replay-actions"><button id="v12ReplayFirst">First</button><button id="v12ReplayPrev">Previous</button><button id="v12ReplayNext">Next</button><button id="v12ReplayLast">Last</button></div></div>';
+    openModal("Replay theatre","▶","<p>Choose a saved local run and step through its recorded matching moves.</p>",extra,"Close");
+    const select=$("v12ReplaySelect");
+    replays.forEach((r,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=(r.mode||"Garden")+" · "+(r.date||"Undated")+" · "+(r.score||0)+" points";select.appendChild(o)});
+    function draw(){
+      const r=replays[runIndex],moves=Array.isArray(r.moves)?r.moves:[];
+      moveIndex=Math.max(0,Math.min(moveIndex,Math.max(0,moves.length-1)));
+      $("v12ReplayHeading").textContent=(r.mode||"Garden")+" · "+(r.date||"Undated")+" · "+(r.score||0)+" points · "+formatTime(r.time||0);
+      $("v12ReplayMove").textContent=moves.length?"Move "+(moveIndex+1)+" / "+moves.length+" · "+moves[moveIndex].pair+" · "+moves[moveIndex].time+" · "+moves[moveIndex].score+" points":"This older record has no move-by-move replay data.";
+      $("v12ReplayFirst").disabled=!moves.length||moveIndex===0;$("v12ReplayPrev").disabled=!moves.length||moveIndex===0;
+      $("v12ReplayNext").disabled=!moves.length||moveIndex>=moves.length-1;$("v12ReplayLast").disabled=!moves.length||moveIndex>=moves.length-1;
+    }
+    select.onchange=()=>{runIndex=Number(select.value)||0;moveIndex=0;draw()};
+    $("v12ReplayFirst").onclick=()=>{moveIndex=0;draw()};
+    $("v12ReplayPrev").onclick=()=>{moveIndex--;draw()};
+    $("v12ReplayNext").onclick=()=>{moveIndex++;draw()};
+    $("v12ReplayLast").onclick=()=>{moveIndex=replays[runIndex].moves.length-1;draw()};
+    draw();
+  }
+  const v12OldLeaderboard=showLeaderboard;
+  showLeaderboard=function(){
+    v12OldLeaderboard();
+    const replayButton=$("replayButton");
+    if(replayButton){const fresh=replayButton.cloneNode(true);replayButton.replaceWith(fresh);fresh.textContent="Open replay theatre";fresh.onclick=v12ReplayTheatre}
+  };
+
+  // Recovery snapshot mirrors the local profile and can restore after a damaged primary save.
+  const v12RecoveryKey="jadeDynastyRecoveryV12";
+  try{
+    const snapshot=localStorage.getItem(v12RecoveryKey);
+    if(snapshot&&(!profile||!Object.keys(profile).length)){
+      const recovered=JSON.parse(snapshot);if(recovered&&typeof recovered==="object"&&!Array.isArray(recovered))Object.assign(profile,recovered);
+    }
+  }catch(_){}
+  const v12OldSaveProfile=saveProfile;
+  saveProfile=function(){
+    v12OldSaveProfile();
+    try{localStorage.setItem(v12RecoveryKey,JSON.stringify(profile));profile.v12LastBackupAt=Date.now()}
+    catch(_){showToast("Storage is full · Export a backup to protect progress")}
+  };
+  window.addEventListener("pagehide",()=>{try{saveResume();localStorage.setItem(v12RecoveryKey,JSON.stringify(profile))}catch(_){}});
+  window.addEventListener("beforeunload",()=>{try{localStorage.setItem(v12RecoveryKey,JSON.stringify(profile))}catch(_){}});
+  function v12RecoverProfile(){
+    try{
+      const snapshot=localStorage.getItem(v12RecoveryKey);if(!snapshot){openModal("Save recovery","↺","<p>No recovery snapshot is available on this device.</p>");return}
+      const data=JSON.parse(snapshot);
+      openModal("Save recovery","↺","<p>A local recovery snapshot was found. Restoring it will replace the current profile on this device.</p>","<p>"+(data.wins||0)+" wins · "+(data.coins||0)+" coins · Campaign "+(data.level200||1)+"/1000</p>","Restore snapshot");
+      modalAction.onclick=()=>{profile=Object.assign(profile,data);saveProfile();closeModal();showToast("Local recovery restored")};
+    }catch(_){openModal("Save recovery","↺","<p>The recovery snapshot could not be read. Use a downloaded JSON backup instead.</p>")}
+  }
+  const v12RecoveryButton=document.createElement("button");
+  v12RecoveryButton.className="feature-card";v12RecoveryButton.id="v12RecoveryButton";
+  v12RecoveryButton.innerHTML='<span class="feature-symbol">↺</span><span><strong>Save recovery</strong><small>Restore a local safety snapshot</small></span><b>↗</b>';
+  if(v12FeaturePanel)v12FeaturePanel.appendChild(v12RecoveryButton);
+  v12RecoveryButton.addEventListener("click",v12RecoverProfile);
+
+  // Expanded daily / weekly / monthly personal progress dashboard.
+  const v12OldStats=showStats;
+  showStats=function(){
+    v12OldStats();
+    const days=Object.keys(profile.dailyResults||{}).sort();
+    const recent=days.slice(-30),clears=recent.length;
+    const stars=recent.reduce((n,d)=>n+((profile.dailyResults[d]||{}).stars||0),0);
+    const byMonth={};
+    days.forEach(d=>{const month=d.slice(0,7);byMonth[month]=(byMonth[month]||0)+1});
+    const monthRows=Object.keys(byMonth).sort().slice(-6).map(m=>'<div class="v12-month-row"><span>'+m+'</span><strong>'+byMonth[m]+' daily clears</strong></div>').join("");
+    modalExtra.insertAdjacentHTML("beforeend",'<section class="v12-analytics"><strong>DAILY & MONTHLY PROGRESS</strong><p>Last 30 days: <b>'+clears+'</b> recorded daily clears · <b>'+stars+'</b> stars</p>'+monthRows+'<p>Records are calculated from this device’s saved daily results.</p></section>');
+  };
+
+  // Accessible interaction: explicit focus rings, shortcut guide, and visible tile-state text.
+  const v12OldRender=render;
+  render=function(){
+    v12OldRender();
+    board.setAttribute("role","group");board.setAttribute("aria-label","Mahjong board. Select two matching free tiles.");
+    board.querySelectorAll(".tile").forEach(node=>{
+      const tile=tiles.find(t=>String(t.id)===node.dataset.id);
+      if(tile){node.setAttribute("aria-label",(isFree(tile)?"Free":"Blocked")+" "+tile.label+" tile "+tile.face);node.setAttribute("aria-describedby","message")}
+    });
+  };
+  const v12OldHelp=showHelp;
+  showHelp=function(){
+    v12OldHelp();
+    modalContent.insertAdjacentHTML("beforeend","<p><strong>Accessibility:</strong> all tiles are keyboard-focusable; use Tab to move between free tiles and Enter or Space to select. Reduced motion and high contrast are available in settings.</p><p><strong>Shortcuts:</strong> H hint · S shuffle · N new garden · M sound · Esc close dialog.</p>");
+  };
+  if(!profile.v12AcademyComplete)showToast("New: Strategy Academy · Dragon Boss · 1,000-garden campaign");
+  updateStats();refreshV3();refreshV4();
 
 })();
