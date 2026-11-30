@@ -1,6 +1,6 @@
 # Jade Dynasty — Mahjong Empire
 
-A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. V4 Mahjong Legends adds a 1,000-level world campaign, daily and weekly quests, rewards, endless and survival modes, local two-player duels, a personal hall of fame, twenty-six tile finishes, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
+A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. Jade Dynasty Imperial Edition includes a 2,000-garden campaign across 45 realms, daily and weekly quests, solo challenge modes, local player profiles, puzzle tools, tile collections, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
 
 ## Play locally
 Open `index.html` in a modern browser. The landing page is the home menu; choose **Play Mahjong** or a game mode to enter a board. Click the Jade Dynasty logo to return to the landing page. **Pause / Play** freezes and resumes the timer, and **Exit game** saves the current board and returns to the menu. Refreshing the browser reloads the current screen instead of redirecting to the landing page.
@@ -132,3 +132,18 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Backup export is version 8; import continues to accept versions 5 through 8 and validates the profile before applying it.
 - Offline service-worker cache revision advanced to V12.
 - No online leaderboard, cloud sync or online multiplayer is claimed; all profile data remains local to the browser.
+
+
+## V13 Imperial Edition
+- Campaign expanded to 2,000 gardens across 45 named realms. Existing campaign progress is carried forward; new gardens rotate through eight verified formations.
+- Three additional board formations: Tiger, Crane and Lotus. The existing constructive pair-assignment generator is retained.
+- Puzzle Laboratory includes a bounded backtracking search of the current board. It can find a legal clear sequence; when its 5,000-state search budget is reached, it reports that the result is inconclusive rather than claiming the board is impossible.
+- Garden Builder saves one of four local formation presets and starts a custom garden using the same guaranteed-clear face assignment.
+- New solo challenges include No-hint, Limited-move, Imperial Survival and a Daily Dragon Boss. The daily boss awards 300 coins and 100 XP at most once per local calendar day.
+- Imperial Tournament is a weekly solo personal-score target, not a global leaderboard.
+- Imperial Vault adds 30 unlockable tile finishes, alongside the existing collection.
+- Tile Encyclopedia describes the tile families; Replay Analysis summarizes recorded completed moves. Replays do not contain rejected selections, so they cannot identify every mistake or calculate a true optimal-vs-played comparison.
+- Three local player profile slots, plus a rotating three-generation local integrity snapshot. These are browser-local safety features, not cloud backup; use JSON Backup & Restore to transfer progress.
+- Board depth and shadow refinements are CSS presentation effects, not a WebGL/3D rendering engine.
+- Service-worker cache revision advanced to V13. The installable app remains static and offline-first.
+- No server, cloud sync, global leaderboard or online multiplayer has been added. All profile data remains on the device.
