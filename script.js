@@ -289,19 +289,21 @@
   updateStats();
 
   // V8: daily archive, tile guidance, mastery medals and campaign audit.
-  let v8DailyReplayDate=null,v8ArchiveReplayPending=false;
+  let v8DailyReplayDate=profile.resume&&profile.resume.dailyReplayDate||null,v8ArchiveReplayPending=false;
   const v8RealLocalDate=localDate;
   localDate=function(){return v8DailyReplayDate||v8RealLocalDate()};
-  let v8Run={hints:0,shuffles:0,undos:0};
+  let v8Run=profile.resume&&profile.resume.v8Run?{hints:profile.resume.v8Run.hints||0,shuffles:profile.resume.v8Run.shuffles||0,undos:profile.resume.v8Run.undos||0}:{hints:0,shuffles:0,undos:0};
   const v8MakeGame=makeGame;
   makeGame=function(opts={}){
     if(!opts.isDaily){v8DailyReplayDate=null;v8ArchiveReplayPending=false}
     else if(!v8ArchiveReplayPending)v8DailyReplayDate=null;
     v8ArchiveReplayPending=false;
     v8Run={hints:0,shuffles:0,undos:0};
-    v8MakeGame(opts);updateStats();
+    v8MakeGame(opts);saveResume();updateStats();
   };
-  const v8Hint=hint;hint=function(){v8Run.hints++;v8Hint()};
+  const v8SaveResume=saveResume;
+  saveResume=function(){v8SaveResume();if(profile.resume){profile.resume.v8Run={...v8Run};profile.resume.dailyReplayDate=v8DailyReplayDate;safeWrite(profile)}};
+  const v8Hint=hint;hint=function(){v8Run.hints++;v8Hint();saveResume()};
   const v8Shuffle=shuffleRemaining;shuffleRemaining=function(){v8Run.shuffles++;v8Shuffle()};
   const v8Undo=undo;undo=function(){if(history.length)v8Run.undos++;v8Undo()};
   const v8Render=render;
