@@ -1,5 +1,5 @@
-const CACHE="jade-dynasty-v15-0";
-const ASSETS=["./","./index.html","./style.css","./script.js","./manifest.webmanifest","./icon.svg"];
+const CACHE="jade-dynasty-v16-0";
+const ASSETS=["./","./index.html","./style.css","./script.js","./traditional-mahjong.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
