@@ -369,6 +369,12 @@
     report+='<p><strong>'+(campaignValid?"✓":"✕")+' CAMPAIGN ROTATION</strong> · 500 levels map to the three built-in layouts</p><p><strong>'+(checks.every(x=>x.valid)&&campaignValid?"✓ STRUCTURAL CHECKS PASSED":"✕ CHECK FAILED")+'</strong></p><small>Structural check only; it does not simulate 500 complete games or browser/device behavior.</small></div>';
     openModal("Puzzle reliability audit","✓","<p>Built-in board structure and campaign layout mapping.</p>",report);
   });
+
+  const v8ArchiveCard=document.createElement("button");
+  v8ArchiveCard.id="v8DailyArchiveCard";v8ArchiveCard.className="feature-card";
+  v8ArchiveCard.innerHTML='<span class="feature-symbol">日</span><span><strong>Daily puzzle calendar</strong><small>Review results and replay the last 28 days</small></span><b>↗</b>';
+  if(v8FeaturePanel)v8FeaturePanel.insertBefore(v8ArchiveCard,v8FeaturePanel.firstChild);
+  v8ArchiveCard.addEventListener("click",showDailyArchive);
   updateStats();
 
 })();
