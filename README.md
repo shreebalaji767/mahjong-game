@@ -163,3 +163,9 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Offline service-worker cache revision advanced to **V14**. The landing page remains minimal, and the app retains one install control.
 - The game remains a static, local-first app. No backend, cloud sync, global leaderboard or online multiplayer was added. Puzzle search is bounded; it reports inconclusive when its search budget is exhausted.
 
+
+## V15 Imperial polish and mastery
+- Added a Realm Mastery panel showing the saved campaign checkpoint, realm/garden position, total clears, campaign stars and recent locally recorded runs.
+- Practice guidance is based on available local records and clearly distinguishes tracked data from information the save does not contain.
+- Updated the offline cache version so installed copies can fetch the V15 shell on their next service-worker update.
+- This remains a static, offline-capable, local-save game. No cloud leaderboard, online sync, or device-to-device profile transfer is implied.
