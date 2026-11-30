@@ -158,7 +158,7 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - **Replay Theatre 2.0** records a starting-board snapshot and completed matching-move sequence for new runs, with visual board reconstruction, step controls and playback speed. Older replay records remain summary-only; rejected selections are not retroactively reconstructed.
 - **Imperial Player Dashboard** charts recent locally recorded scores and summarizes wins, averages, best times and daily clears. The graph uses saved local records, not external rankings.
 - **Living Garden Studio** adds clear, rain, falling-leaf and snowfall atmospheres. Motion follows the system reduced-motion preference. Ambient music remains opt-in and uses the existing audio control.
-- **Imperial Mystery Chest**, Achievement Hall and Imperial Museum extend local rewards, milestones and collection browsing.
+- **Imperial Mystery Chest**, Achievement Hall and Imperial Museum extend local rewards, milestones and collection browsing. A four-seat local tournament bracket runs two semifinals and a final, with results saved on the device.
 - JSON backup export is now **version 10**. Import accepts versions 5–10, validates the profile and custom formation data, and keeps the existing three local profile slots. Backups are still the supported way to transfer progress between devices.
 - Offline service-worker cache revision advanced to **V14**. The landing page remains minimal, and the app retains one install control.
 - The game remains a static, local-first app. No backend, cloud sync, global leaderboard or online multiplayer was added. Puzzle search is bounded; it reports inconclusive when its search budget is exhausted.
