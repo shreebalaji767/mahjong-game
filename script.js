@@ -1220,6 +1220,20 @@
       };reader.onerror=()=>{preview.textContent="The selected file could not be read."};reader.readAsText(file);
     };
   };
+
+  const v13OldProfileView=showProfile;
+  showProfile=function(){v13OldProfileView();modalContent.innerHTML=modalContent.innerHTML.replace(/\/1000/g,"/2000")};
+  const v13OldStatsView=showStats;
+  showStats=function(){v13OldStatsView();modalContent.innerHTML=modalContent.innerHTML.replace(/\/1000/g,"/2000");modalExtra.insertAdjacentHTML("beforeend",'<section class="v13-analytics"><strong>IMPERIAL PERFORMANCE</strong><p>Campaign: '+campaignLevel+'/2000 · Realms: '+Math.ceil(campaignLevel/45)+'/45 · Collection: '+skinCatalog.filter(s=>(profile.xp||0)>=s.xp||(profile.coinSkins||[]).includes(s.id)).length+'/'+skinCatalog.length+'</p><p>Saved replays: '+(profile.replays||[]).length+' · Profile slots: 3 · Backup rotation: up to 3 local snapshots</p></section>')};
+  v12RecoverProfile=function(){
+    try{
+      const snapshot=localStorage.getItem("jadeDynastyRecoveryV12");if(!snapshot){openModal("Save recovery","↺","<p>No recovery snapshot is available on this device.</p>");return}
+      const data=JSON.parse(snapshot);openModal("Save recovery","↺","<p>A local recovery snapshot was found. Restoring it replaces the current profile on this device.</p>","<p>"+(data.wins||0)+" wins · "+(data.coins||0)+" coins · Campaign "+(data.campaignLevel||data.level200||1)+"/2000</p>","Restore snapshot");
+      modalAction.onclick=()=>{profile=Object.assign({},data);campaignLevel=Math.max(1,Math.min(2000,Number(profile.campaignLevel||profile.level200||1)));profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();refreshV3();refreshV4();closeModal();showToast("Local recovery restored")};
+    }catch(_){openModal("Save recovery","↺","<p>The recovery snapshot could not be read. Use a downloaded JSON backup instead.</p>")}
+  };
+  const v13RecoveryOldButton=$("v12RecoveryButton");
+  if(v13RecoveryOldButton){const fresh=v13RecoveryOldButton.cloneNode(true);v13RecoveryOldButton.replaceWith(fresh);fresh.addEventListener("click",v12RecoverProfile)}
   // Environment Studio: seasonal table palettes, felt textures, tile backs and board frames.
   function v13EnvironmentStudio(){
     const theme=profile.v13Theme||"jade",texture=profile.v13Texture||"plain",back=profile.v13TileBack||"ivory",frame=profile.v13Frame||"imperial";
