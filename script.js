@@ -1021,7 +1021,7 @@
   v13NewSkins.forEach(s=>{if(!skinCatalog.some(x=>x.id===s.id))skinCatalog.push(s)});
   v13Realms.slice(30).forEach(n=>{if(!regionNames.includes(n))regionNames.push(n)});
   const v13CampaignAchievement=achievementCatalog.find(a=>a[0]==="campaign-master");if(v13CampaignAchievement)v13CampaignAchievement[2]="Complete all 2,000 campaign levels.";
-  campaignLevel=Math.max(1,Math.min(2000,Number(profile.campaignLevel||profile.level200||1)));
+  campaignLevel=Math.max(1,Math.min(3000,Number(profile.campaignLevel||profile.level200||1)));
   profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;
   layouts.tiger={label:"TIGER",rows:[[1,2,5,6],[0,1,2,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,5,6,7],[1,2,5,6]]};
   layouts.crane={label:"CRANE",rows:[[3,4],[2,3,4,5],[1,2,3,4,5,6],[0,1,2,3,4,5,6,7],[1,2,3,4,5,6],[2,3,4,5],[3,4]]};
@@ -1046,12 +1046,12 @@
   win=function(){
     const completedLevel=campaignMode?campaignLevel:0;
     v13OldWin();
-    if(campaignMode&&completedLevel<2000)profile.achievements=(profile.achievements||[]).filter(id=>id!=="campaign-master");
+    if(campaignMode&&completedLevel<3000)profile.achievements=(profile.achievements||[]).filter(id=>id!=="campaign-master");
     if(campaignMode){
       campaignLevel=completedLevel>=2000?2000:completedLevel+1;
       profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;
-      modalContent.insertAdjacentHTML("beforeend",completedLevel>=2000?'<p><strong>Imperial campaign complete.</strong> All 2,000 gardens have been conquered.</p>':'<p><strong>Campaign unlocked:</strong> Garden '+campaignLevel+' / 2000.</p>');
-      modalAction.textContent=completedLevel>=2000?"Play again":"Next garden";
+      modalContent.insertAdjacentHTML("beforeend",completedLevel>=3000?'<p><strong>Grand Imperial campaign complete.</strong> All 3,000 gardens have been conquered.</p>':'<p><strong>Campaign unlocked:</strong> Garden '+campaignLevel+' / 3000.</p>');
+      modalAction.textContent=completedLevel>=3000?"Play again":"Next garden";
       modalAction.onclick=()=>{closeModal();startCampaign()};
       saveProfile();refreshV3();
     }
@@ -1139,7 +1139,7 @@
     modalExtra.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{
       const slotsNow=v13ProfileSlots();slotsNow.profileActive=slotsNow.profileActive===undefined?0:slotsNow.profileActive;
       const active=Number(slotsNow.profileActive);slotsNow[active]=JSON.parse(JSON.stringify(profile));const next=Number(b.dataset.slot);
-      if(next!==active){localStorage.setItem(v13ProfileKey,JSON.stringify(slotsNow));if(slotsNow[next])profile=slotsNow[next];else profile={};localStorage.setItem(STORAGE,JSON.stringify(profile));slotsNow.profileActive=next;localStorage.setItem(v13ProfileKey,JSON.stringify(slotsNow));campaignLevel=Math.max(1,Math.min(2000,Number(profile.campaignLevel||profile.level200||1)));profile.level200=campaignLevel;profile.campaignLevel=campaignLevel;refreshV3();refreshV4();showToast("Switched to "+names[next]);}
+      if(next!==active){localStorage.setItem(v13ProfileKey,JSON.stringify(slotsNow));if(slotsNow[next])profile=slotsNow[next];else profile={};localStorage.setItem(STORAGE,JSON.stringify(profile));slotsNow.profileActive=next;localStorage.setItem(v13ProfileKey,JSON.stringify(slotsNow));campaignLevel=Math.max(1,Math.min(3000,Number(profile.campaignLevel||profile.level200||1)));profile.level200=campaignLevel;profile.campaignLevel=campaignLevel;refreshV3();refreshV4();showToast("Switched to "+names[next]);}
       v13Profiles();
     });
   }
@@ -1215,7 +1215,7 @@
           if(safe.resume!==undefined&&safe.resume!==null){if(typeof safe.resume!=="object"||!Array.isArray(safe.resume.tiles)||safe.resume.tiles.length<2||safe.resume.tiles.length>200)throw new Error("The saved board in this backup is invalid.");if(!safe.resume.tiles.every(t=>t&&typeof t==="object"&&("id"in t)&&("row"in t)&&("col"in t)&&("face"in t)&&typeof t.removed==="boolean"))throw new Error("The saved board contains invalid tiles.")}
           preview.innerHTML='<div class="restore-preview"><strong>Backup ready to restore</strong><p>Version '+data.version+' · '+(safe.wins||0)+' wins · Campaign '+(safe.campaignLevel||safe.level200||1)+'/2000 · '+(safe.coins||0)+' coins</p><p>Saved garden: '+(safe.resume?"Included":"Not included")+'</p><p>Restoring replaces the matching profile fields on this device.</p><div class="restore-actions"><button id="v13ConfirmRestore">Confirm restore</button><button id="v13CancelRestore">Cancel</button></div></div>';
           $("v13CancelRestore").onclick=()=>{preview.textContent="Restore cancelled. Current progress is unchanged."};
-          $("v13ConfirmRestore").onclick=()=>{profile={...profile,...safe};profile.coinSkins=Array.isArray(profile.coinSkins)?profile.coinSkins:[];profile.records=Array.isArray(profile.records)?profile.records.slice(0,100):[];profile.replays=Array.isArray(profile.replays)?profile.replays.slice(-20):[];profile.achievements=Array.isArray(profile.achievements)?profile.achievements:[];campaignLevel=Math.max(1,Math.min(2000,Number(profile.campaignLevel||profile.level200||1)));profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;if(profile.v13Theme)document.body.dataset.theme=profile.v13Theme;saveProfile();refreshV3();refreshV4();preview.textContent="Restore complete. Your profile has been updated."};
+          $("v13ConfirmRestore").onclick=()=>{profile={...profile,...safe};profile.coinSkins=Array.isArray(profile.coinSkins)?profile.coinSkins:[];profile.records=Array.isArray(profile.records)?profile.records.slice(0,100):[];profile.replays=Array.isArray(profile.replays)?profile.replays.slice(-20):[];profile.achievements=Array.isArray(profile.achievements)?profile.achievements:[];campaignLevel=Math.max(1,Math.min(3000,Number(profile.campaignLevel||profile.level200||1)));profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;if(profile.v13Theme)document.body.dataset.theme=profile.v13Theme;saveProfile();refreshV3();refreshV4();preview.textContent="Restore complete. Your profile has been updated."};
         }catch(err){preview.textContent=String(err.message||err)}
       };reader.onerror=()=>{preview.textContent="The selected file could not be read."};reader.readAsText(file);
     };
@@ -1229,7 +1229,7 @@
     try{
       const snapshot=localStorage.getItem("jadeDynastyRecoveryV12");if(!snapshot){openModal("Save recovery","↺","<p>No recovery snapshot is available on this device.</p>");return}
       const data=JSON.parse(snapshot);openModal("Save recovery","↺","<p>A local recovery snapshot was found. Restoring it replaces the current profile on this device.</p>","<p>"+(data.wins||0)+" wins · "+(data.coins||0)+" coins · Campaign "+(data.campaignLevel||data.level200||1)+"/2000</p>","Restore snapshot");
-      modalAction.onclick=()=>{profile=Object.assign({},data);campaignLevel=Math.max(1,Math.min(2000,Number(profile.campaignLevel||profile.level200||1)));profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();refreshV3();refreshV4();closeModal();showToast("Local recovery restored")};
+      modalAction.onclick=()=>{profile=Object.assign({},data);campaignLevel=Math.max(1,Math.min(3000,Number(profile.campaignLevel||profile.level200||1)));profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;saveProfile();refreshV3();refreshV4();closeModal();showToast("Local recovery restored")};
     }catch(_){openModal("Save recovery","↺","<p>The recovery snapshot could not be read. Use a downloaded JSON backup instead.</p>")}
   };
   const v13RecoveryOldButton=$("v12RecoveryButton");
@@ -1254,7 +1254,7 @@
     modalExtra.querySelectorAll("[data-v13-restore]").forEach(b=>b.onclick=()=>{
       const item=ring.slice().reverse()[Number(b.dataset.v13Restore)];if(!item)return;
       openModal("Confirm snapshot restore","↺","<p>This will replace the current local profile with the selected verified snapshot.</p>","<p>"+(item.data.wins||0)+" wins · "+(item.data.coins||0)+" coins · Campaign "+(item.data.campaignLevel||1)+"/2000</p>","Restore profile");
-      modalAction.onclick=()=>{profile=JSON.parse(JSON.stringify(item.data));campaignLevel=Math.max(1,Math.min(2000,Number(profile.campaignLevel||profile.level200||1)));profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;localStorage.setItem(STORAGE,JSON.stringify(profile));saveProfile();refreshV3();refreshV4();render();closeModal();showToast("Verified local snapshot restored")};
+      modalAction.onclick=()=>{profile=JSON.parse(JSON.stringify(item.data));campaignLevel=Math.max(1,Math.min(3000,Number(profile.campaignLevel||profile.level200||1)));profile.campaignLevel=campaignLevel;profile.level200=campaignLevel;localStorage.setItem(STORAGE,JSON.stringify(profile));saveProfile();refreshV3();refreshV4();render();closeModal();showToast("Verified local snapshot restored")};
     });
   }
   v13AddFeature("v13Environment","Environment studio","Seasonal tables, textures and frames","☯",v13EnvironmentStudio);
