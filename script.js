@@ -434,6 +434,7 @@
     return pair.map(t=>{const l=tiles.some(o=>!o.removed&&o.id!==t.id&&o.row===t.row&&o.col===t.col-1),r=tiles.some(o=>!o.removed&&o.id!==t.id&&o.row===t.row&&o.col===t.col+1);return t.face+" is open on the "+(!l&&!r?"left and right":!l?"left":!r?"right":"available side")+"."}).join(" ");
   }
   function v9ShowSolution(){
+    if(typeof v13Mode!=="undefined"&&v13Mode==="nohint"){setMessage("The solution guide is disabled in the No-hint challenge.");return}
     const extra='<div class="v9-solver-card"><strong>LIVE SOLUTION GUIDE</strong><p id="v9SolverText">The solver checks the remaining board and finds a legal sequence without changing your tiles.</p><button id="v9SolverNext">Find next safe pair</button></div>';
     openModal("Grandmaster solution guide","⌘","<p>Find a complete legal route from the current position. The guide only highlights moves; it never plays or removes tiles for you.</p>",extra,"Close");
     $("v9SolverNext").addEventListener("click",()=>{
@@ -1100,7 +1101,7 @@
     difficulty=mode==="nohint"||mode==="limited"?"grandmaster":"expert";
     v13MoveLimit=mode==="limited"?Math.max(24,Math.floor((positions().length/2)*1.5)):0;
     makeGame({layout:mode==="dailyboss"?"dragon":mode==="survival"? "tiger":"classic",keepMode:true});
-    if(mode==="nohint")setMessage("No-hint challenge · Hints are disabled for this run.");
+    if(mode==="nohint"){$("powerButton").disabled=true;setMessage("No-hint challenge · Hints and the solution guide are disabled for this run.")}
     if(mode==="limited")setMessage("Limited-move puzzle · Clear the board in "+v13MoveLimit+" matches.");
     if(mode==="survival")setMessage("Survival challenge · Three mismatches end the run.");
     if(mode==="dailyboss")setMessage("Daily boss garden · Dragon formation · One attempt per day is tracked locally.");
@@ -1115,12 +1116,12 @@
   const v13OldChoose=choose;
   choose=function(id){
     const before=tiles.filter(t=>t.removed).length,prior=selected,target=tiles.find(t=>t.id===id);
-    const mismatch=!!(prior&&target&&prior.id!==target.id&&prior.face!==target.face);
+    const attempted=!!(prior&&target&&prior.id!==target.id),mismatch=!!(attempted&&prior.face!==target.face);
     v13OldChoose(id);
     if(mismatch&&v13Mode==="dailyboss"){v13MismatchCount++;if(v13MismatchCount>2){if(timer)clearInterval(timer);timer=null;profile.resume=null;saveProfile();openModal("Daily boss escaped","龍","<p>The Dragon garden allows two mismatches. Try again tomorrow.</p>");}}
-    if(tiles.filter(t=>t.removed).length>before&&v13Mode==="limited"){
+    if(attempted&&v13Mode==="limited"){
       v13MoveLimit--;setMessage("Limited-move challenge · "+v13MoveLimit+" moves remaining.");
-      if(v13MoveLimit<0){if(timer)clearInterval(timer);timer=null;openModal("Move limit reached","⌛","<p>The move allowance has expired. Try a new limited-move garden.</p>")}
+      if(v13MoveLimit<0){if(timer)clearInterval(timer);timer=null;profile.resume=null;saveProfile();openModal("Move limit reached","⌛","<p>The move allowance has expired. Try a new limited-move garden.</p>")}
     }
   };
   const v13OldHint=hint;
