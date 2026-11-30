@@ -1,6 +1,6 @@
 # Jade Dynasty — Mahjong Empire
 
-A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. Jade Dynasty Imperial Edition includes a 2,000-garden campaign across 45 realms, daily and weekly quests, solo challenge modes, local player profiles, puzzle tools, tile collections, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
+A polished, responsive Mahjong Solitaire game built with plain HTML, CSS and JavaScript. Jade Dynasty Imperial Edition includes a 3,000-garden campaign across 60 realms, daily and weekly quests, solo challenge modes, local player profiles, puzzle tools, tile collections, accessibility options and installable offline PWA support. It runs as a static site with no build step, framework, backend or external game dependency.
 
 ## Play locally
 Open `index.html` in a modern browser. The landing page is the home menu; choose **Play Mahjong** or a game mode to enter a board. Click the Jade Dynasty logo to return to the landing page. **Pause / Play** freezes and resumes the timer, and **Exit game** saves the current board and returns to the menu. Refreshing the browser reloads the current screen instead of redirecting to the landing page.
@@ -148,3 +148,18 @@ Game progress, campaign level, XP, achievements, tile collection, quests, coins,
 - Board depth and shadow refinements are CSS presentation effects, not a WebGL/3D rendering engine.
 - Service-worker cache revision advanced to V13. The installable app remains static and offline-first.
 - No server, cloud sync, global leaderboard or online multiplayer has been added. All profile data remains on the device.
+ 
+## V14 Grand Imperial Edition
+- Campaign expanded to **3,000 gardens across 60 named realms**. The 45 existing realms and campaign progress are retained; new gardens continue through the existing eight-form layout rotation. Every 50th cleared garden awards a milestone bonus.
+- **50 additional tile finishes** join the collection, unlocked through local XP progression. The collection count and profile summary include the expanded catalogue.
+- **Advanced Puzzle Intelligence** reports available matching pairs, search complexity and a verified solution when the bounded solver finds one. A search-budget limit remains inconclusive, not proof of unsolvability.
+- **Advanced Garden Creator** lets players toggle individual cells on a 10×12 editor grid, validates even board sizes from 12 to 96 tiles, saves formations locally, and exports/imports compact share codes. Generated custom gardens use the same constructive clear-path face assignment.
+- **New solo modes:** five-minute speed garden, Perfect Clear (no hints, undo, shuffle or power-ups), Endless Journey, Imperial Survival, Daily Dragon challenge and random-form garden. These are local solo modes; no online tournament or multiplayer service is implied.
+- **Replay Theatre 2.0** records a starting-board snapshot and completed matching-move sequence for new runs, with step controls and playback speed. Older replay records remain summary-only; rejected selections are not retroactively reconstructed.
+- **Imperial Player Dashboard** charts recent locally recorded scores and summarizes wins, averages, best times and daily clears. The graph uses saved local records, not external rankings.
+- **Living Garden Studio** adds clear, rain, falling-leaf and snowfall atmospheres. Motion follows the system reduced-motion preference. Ambient music remains opt-in and uses the existing audio control.
+- **Imperial Mystery Chest**, Achievement Hall and Imperial Museum extend local rewards, milestones and collection browsing.
+- JSON backup export is now **version 10**. Import accepts versions 5–10, validates the profile and custom formation data, and keeps the existing three local profile slots. Backups are still the supported way to transfer progress between devices.
+- Offline service-worker cache revision advanced to **V14**. The landing page remains minimal, and the app retains one install control.
+- The game remains a static, local-first app. No backend, cloud sync, global leaderboard or online multiplayer was added. Puzzle search is bounded; it reports inconclusive when its search budget is exhausted.
+
