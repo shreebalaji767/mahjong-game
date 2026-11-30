@@ -523,4 +523,81 @@
   const v9ArchiveCardOld=$("v8DailyArchiveCard");if(v9ArchiveCardOld){const v9ArchiveCard=v9ArchiveCardOld.cloneNode(true);v9ArchiveCardOld.replaceWith(v9ArchiveCard);v9ArchiveCard.querySelector("small").textContent="Review results and replay the last 30 days";v9ArchiveCard.addEventListener("click",v9ThirtyDayArchive)}
   updateStats();
 
+
+  // V9.1 collection and analytics extension.
+  skinCatalog.push({id:"celestial",name:"Celestial dragon · rare",xp:5000},{id:"phoenix",name:"Phoenix fire · rare",xp:7000});
+  let v9PlusMistakes=profile.resume&&profile.resume.v9PlusMistakes||0;
+  let v9PlusAttemptTracked=!!(profile.resume&&profile.resume.v9PlusAttemptTracked);
+  function v9PlusApplyFrame(){
+    const frame=profile.boardFrame||"jade",node=document.querySelector(".board-frame");
+    if(!node)return;
+    node.classList.remove("v9-frame-imperial","v9-frame-moonlit");
+    if(frame==="imperial")node.classList.add("v9-frame-imperial");
+    if(frame==="moonlit")node.classList.add("v9-frame-moonlit");
+  }
+  const v9PlusOldMake=makeGame;
+  makeGame=function(opts={}){
+    v9PlusMistakes=0;v9PlusAttemptTracked=false;
+    v9PlusOldMake(opts);
+    if(profile.resume){profile.resume.v9PlusMistakes=0;profile.resume.v9PlusAttemptTracked=false;safeWrite(profile)}
+  };
+  const v9PlusOldSave=saveResume;
+  saveResume=function(){
+    v9PlusOldSave();
+    if(profile.resume){profile.resume.v9PlusMistakes=v9PlusMistakes;profile.resume.v9PlusAttemptTracked=v9PlusAttemptTracked;safeWrite(profile)}
+  };
+  const v9PlusOldLoad=loadResume;
+  loadResume=function(){
+    const ok=v9PlusOldLoad();
+    if(ok){v9PlusMistakes=profile.resume&&profile.resume.v9PlusMistakes||0;v9PlusAttemptTracked=!!(profile.resume&&profile.resume.v9PlusAttemptTracked)}
+    return ok;
+  };
+  const v9PlusOldChoose=choose;
+  choose=function(id){
+    if(!v9PlusAttemptTracked){
+      profile.difficultyRecords=profile.difficultyRecords||{};
+      const rec=profile.difficultyRecords[difficulty]||{wins:0,attempts:0,bestScore:0,bestTime:0,totalScore:0};
+      rec.attempts=(rec.attempts||0)+1;profile.difficultyRecords[difficulty]=rec;v9PlusAttemptTracked=true;
+    }
+    const target=tiles.find(t=>t.id===id);
+    if(selected&&target&&selected.id!==target.id&&selected.face!==target.face)v9PlusMistakes++;
+    v9PlusOldChoose(id);
+    if(profile.resume)saveResume();
+  };
+  const v9PlusOldWin=win;
+  win=function(){
+    const diff=difficulty,runTime=elapsed,runHints=v8Run.hints||0,runMatches=moveCount,runMistakes=v9PlusMistakes;
+    v9PlusOldWin();
+    profile.difficultyRecords=profile.difficultyRecords||{};
+    const rec=profile.difficultyRecords[diff]||{wins:0,attempts:0,bestScore:0,bestTime:0,totalScore:0};
+    rec.totalTime=(rec.totalTime||0)+runTime;
+    rec.totalHints=(rec.totalHints||0)+runHints;
+    rec.totalMatches=(rec.totalMatches||0)+runMatches;
+    rec.totalMistakes=(rec.totalMistakes||0)+runMistakes;
+    profile.difficultyRecords[diff]=rec;saveProfile();
+  };
+  const v9PlusOldStats=showStats;
+  showStats=function(){
+    v9PlusOldStats();
+    const rows=["easy","standard","expert","grandmaster"].map(k=>{
+      const r=(profile.difficultyRecords||{})[k]||{};
+      const rate=r.attempts?Math.round((r.wins||0)/r.attempts*100):0;
+      const accuracy=(r.totalMatches||0)+(r.totalMistakes||0)?Math.round((r.totalMatches||0)/((r.totalMatches||0)+(r.totalMistakes||0))*100):0;
+      const avgTime=r.wins?formatTime(Math.round((r.totalTime||0)/r.wins)):"—";
+      return "<p><strong>"+v9DifficultyNames[k]+"</strong> · "+(r.wins||0)+"/"+(r.attempts||0)+" clears · "+rate+"% win rate · avg "+avgTime+" · accuracy "+accuracy+"% · hints "+(r.totalHints||0)+"</p><div class=\"v9-progress-track\"><span style=\"width:"+rate+"%\"></span></div>";
+    }).join("");
+    modalExtra.insertAdjacentHTML("beforeend","<div class=\"v9-stats\"><strong>PERFORMANCE BY DIFFICULTY</strong>"+rows+"<p>Accuracy counts correct matching moves against mismatched selections. Average time is calculated from completed runs.</p></div>");
+  };
+  const v9PlusOldSettings=showSettings;
+  showSettings=function(){
+    v9PlusOldSettings();
+    const extra=modalExtra,xp=profile.xp||0;
+    if(extra&&!$("v9BoardFrame")){
+      extra.insertAdjacentHTML("beforeend","<label for=\"v9BoardFrame\">BOARD FRAME</label><select id=\"v9BoardFrame\"><option value=\"jade\">Jade · unlocked</option><option value=\"imperial\" "+(xp<2500?"disabled":"")+">Imperial · 2,500 XP</option><option value=\"moonlit\" "+(xp<4500?"disabled":"")+">Moonlit · 4,500 XP</option></select><small class=\"v9-unlock-note\">Earn experience to unlock ornamental board frames.</small>");
+      $("v9BoardFrame").value=profile.boardFrame||"jade";
+      $("v9BoardFrame").addEventListener("change",()=>{profile.boardFrame=$("v9BoardFrame").value;v9PlusApplyFrame();saveProfile()});
+    }
+  };
+  v9PlusApplyFrame();refreshV3();
+
 })();
