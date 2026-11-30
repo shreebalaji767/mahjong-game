@@ -1,7 +1,7 @@
 {
   "name": "Jade Dynasty — Mahjong Empire",
   "short_name": "Mahjong Empire",
-  "description": "A premium Mahjong Solitaire puzzle with a 500-level campaign across 15 realms, quests and offline play.",
+  "description": "A premium Mahjong Solitaire puzzle with a 2,000-garden campaign across 45 realms, custom puzzle tools and offline play.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
